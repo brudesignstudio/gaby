@@ -108,9 +108,9 @@ function showLook(look){
   // She speaks once she's done changing (09-mind.js)
   MIND.settled(() => { const line = look === "visual" ? "You found me." : "Back to my brain."; CHAT.on ? bubble(line) : toast(line); say(line); });
 }
-function ask(text){
-  text = text.trim(); if (!text) return; bubble(text, true); MIND.kick();
-  const look = lookFor(text); if (look) return showLook(look);
+function ask(text, spoken){
+  text = text.trim(); if (!text) return; bubble(spoken || text, true); MIND.kick();
+  const look = !spoken && lookFor(text); if (look) return showLook(look);
   let c = parseCommand(text); if (!c || c.do === "unknown") c = parseCommand("gaby " + text);
   if (c.do === "tour" && !TOUR.on) c = { do:c.arg === "next" ? "next" : "unknown" };
   if (c.do === "unknown") return findRecords(text);

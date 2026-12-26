@@ -133,7 +133,7 @@
 <section id="chat" role="dialog" aria-label="Chat with G.A.B.Y." hidden>
   <div class="chat-h"><b>Ask G.A.B.Y.</b><button type="button" class="btn quiet" id="chat-x">Close</button></div>
   <ul id="chat-log" aria-live="polite"></ul>
-  <form id="chat-form" autocomplete="off"><label class="sr" for="chat-in">Message G.A.B.Y.</label><input id="chat-in" type="text" enterkeyhint="send" placeholder="A name, a job or a command"><button class="btn primary">Send</button></form>
+  <form id="chat-form" autocomplete="off"><label class="sr" for="chat-in">Message G.A.B.Y.</label><input id="chat-in" type="text" enterkeyhint="send" placeholder="A name, a job or a command"><button type="button" class="btn" id="chat-mic" aria-label="Talk to G.A.B.Y." aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button class="btn primary">Send</button></form>
 </section>
 
 <dialog id="rec" aria-labelledby="rec-h"></dialog>
@@ -147,7 +147,7 @@
     <p class="hint" id="snd-mic-note"></p>
     <div class="row"><button type="button" class="btn" id="snd-test">Hear G.A.B.Y.</button></div>
     <details id="say-list"><summary>What you can say</summary><ul class="says">
-      <li>“G.A.B.Y., what's next?”</li><li>“How am I doing?”</li><li>“Go to job match”</li><li>“Set role to project manager”</li><li>“Set location to Tampa”</li><li>“Build my search”</li><li>“Search LinkedIn”</li><li>“Search ZipRecruiter”</li><li>“Score this job”</li><li>“Read my scores”</li><li>“What are the gaps?”</li><li>“Download my resume”</li><li>“I applied to this”</li><li>“Mark Acme as interviewing”</li><li>“Show rejected”</li><li>“Save a backup”</li><li>“Turn off your voice”</li><li>“Stop listening”</li><li>“Start the demo”</li>
+      <li>“Hey Gaby” to open the chat, then any of these</li><li>“Hey Gaby, open up the settings”</li><li>“What's next?”</li><li>“How am I doing?”</li><li>“Go to job match”</li><li>“Set role to project manager”</li><li>“Set location to Tampa”</li><li>“Build my search”</li><li>“Search LinkedIn”</li><li>“Search ZipRecruiter”</li><li>“Score this job”</li><li>“Read my scores”</li><li>“What are the gaps?”</li><li>“Download my resume”</li><li>“I applied to this”</li><li>“Mark Acme as interviewing”</li><li>“Show rejected”</li><li>“Save a backup”</li><li>“Turn off your voice”</li><li>“Stop listening”</li><li>“Start the demo”</li>
     </ul></details>
   </section>
   <section id="set-backup"><h3>Save a backup</h3>

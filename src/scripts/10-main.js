@@ -49,8 +49,8 @@ new ResizeObserver(() => document.documentElement.style.setProperty("--top", $("
 document.documentElement.style.setProperty("--top", $("#top").offsetHeight + "px");
 // A change in another tab shows up here, so two open tabs don't overwrite each other
 addEventListener("storage", e => { if (DEMO) return; if (!e.key || e.key.startsWith(KEY)){ loadAll(); HIST.reset(); if (!document.activeElement?.matches("input,textarea,select") && !$("dialog[open]")) renderAll(false); } });
-renderAll(); paintSound(); listen();
+renderAll(); paintSound(); listen(); greet();
 // Fonts can change her height as they load, so line the section up again unless they've already scrolled
 { const at = scrollY; document.fonts?.ready.then(() => { if (scrollY === at && pageNow() !== "home") toSection(pageNow()); }); }
 if (!DEMO){ setInterval(checkReminder, 30000); setTimeout(checkReminder, 1500); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkReminder(); }); }
-if (DEMO) window.GABY_TEST = { S, HIST, searchDesk, ask, calEvent, googleUrl, outlookUrl, icsText, interviewPrompt, cleanMeet, clearPage, openApp, parseCommand, hear, STEPS, isDemoName, cleanBoolean, splitLocation, parseReply, scrub, guessContact, guessAuth, readDocx, readResume, readBackup, backupBlob, layoutResume, writePDF, fileName, coverPrompt, readLetter, parseLetter, layoutLetter, textWidth, boardUrls, llmUrl, LLMS, cleanResult, scoreWords, reminderDue, normalize, scorePrompt, tailorPrompt, rigPrompt, isOwnPrompt, safeUrl, DEMO_RESUME };
+if (DEMO) window.GABY_TEST = { S, HIST, VOICE, CHAT, closeChat, say, searchDesk, ask, calEvent, googleUrl, outlookUrl, icsText, interviewPrompt, cleanMeet, clearPage, openApp, parseCommand, hear, STEPS, isDemoName, cleanBoolean, splitLocation, parseReply, scrub, guessContact, guessAuth, readDocx, readResume, readBackup, backupBlob, layoutResume, writePDF, fileName, coverPrompt, readLetter, parseLetter, layoutLetter, textWidth, boardUrls, llmUrl, LLMS, cleanResult, scoreWords, reminderDue, normalize, scorePrompt, tailorPrompt, rigPrompt, isOwnPrompt, safeUrl, DEMO_RESUME };

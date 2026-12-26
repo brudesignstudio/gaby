@@ -55,6 +55,10 @@ document.querySelector("#app").onload = async e => {
       eq("Easter egg: typed in the chat, in any case, and brain ends it", seen, ["visual", "brain", "visual", "brain", "visual", "brain", "visual", "visual", "brain", "brain"]);
       eq("Easter egg: voice commands don't open it", ["show gaby", "show your visual", "show your brain"].map(say), [null, null, null]);
       ok("Easter egg: nothing in the app gives it away", !/portrait|visual/i.test([...win.document.querySelectorAll("header,main,dialog")].map(x => x.textContent).join(" ") + G.STEPS.map(s => s.say).join(" ")), ""); }
+    for (const [t, want] of [["Hey Gaby", "I'm listening."], ["HEY GABY", "I'm listening."], ["hey gabby.", "I'm listening."], ["Okay G.A.B.Y.", "I'm listening."]]){ G.closeChat(); G.hear(t); eq(`Voice: "${t}" opens the chat`, [G.CHAT.on, G.CHAT.last], [true, want]); }
+    { const set = G.CHAT.on && win.document.querySelector("#set"); G.closeChat(); G.hear("Hey Gabby, open up the settings"); ok("Voice: \"Hey Gaby, open up the settings\" opens both", G.CHAT.on && set.open); set.close(); G.closeChat(); }
+    { G.closeChat(); const mine = t => { G.hear(t); return [...win.document.querySelectorAll("#chat-log>.me>p")].at(-1).textContent; }; eq("Voice: her name is always spelled Gaby", [mine("hey Gabby"), mine("HEY GABBIE"), mine("hey Gabi what's next"), mine("Gabby, how am I doing")], ["Hey Gaby", "Hey Gaby", "Hey Gaby, what's next", "Gaby, how am I doing"]); G.closeChat(); }
+    { G.hear("she said gaby was great"); ok("Voice: her name alone in a sentence doesn't open the chat", !G.CHAT.on); }
     eq("Voice: ordinary talk does nothing", ["I need to go to the store", "home", "she applied to that job yesterday", "the resume was great", "open the door"].map(say), [null, null, null, null, null]);
     eq("Voice: an unknown request by name gets an answer", say("Gaby, make me a sandwich")?.[0], "unknown");
     eq("Demo starts on the name Demo, in any case", ["DEMO", " demo ", "Demo", "Demoni"].map(G.isDemoName), [true, true, true, false]);
@@ -140,7 +144,8 @@ document.querySelector("#app").onload = async e => {
       const doc = win.document, last = () => [...doc.querySelectorAll("#chat-log > .her")].at(-1), keep = S.apps[0].notes; doc.querySelector("#ask").click(); S.apps[0].notes = '<img src=x onerror="top.HACK=1"> zebra'; G.ask("zebra"); ok("Chat: a note can't run code", !last().querySelector("img") && last().querySelector("mark").textContent === "zebra", last().innerHTML); S.apps[0].notes = keep;
       const k = S.apps.find(x => x.company.startsWith("Keystone")); G.ask("mark Keystone as offer"); eq("Chat: commands work, and Undo does too", [k.stage, (last().querySelector(".link").click(), k.stage)], ["offer", "applied"]);
       G.ask("open Keystone"); ok("Chat: open brings up the record", doc.querySelector("#rec").open && doc.querySelector("#a-company").value === "Keystone Interiors", ""); doc.querySelector("#rec").close(); doc.querySelector("#chat-x").click(); }
-    ok("The name is always written G.A.B.Y.", !/\bGABY\b(?!_)|\bGaby\b/.test(win.document.body.textContent.replace(/\bGABY_TEST\b/g, "").replace(/\/\*[\s\S]*?\*\//g, "")), "");
+    const words = win.document.body.cloneNode(true); words.querySelectorAll("#chat-log .me").forEach(x => x.remove());
+    ok("The name is always written G.A.B.Y., except in the words you say", !/\bGABY\b(?!_)|\bGaby\b/.test(words.textContent.replace(/Hey Gaby|" ?Gaby"/g, "").replace(/\bGABY_TEST\b/g, "").replace(/\/\*[\s\S]*?\*\//g, "")), "");
     eq("Commands work with the name typed any way", ["G.A.B.Y., go home", "G.A.B.Y. what's next?", "Gaby, go home"].map(say), [["go", "home"], ["next", null], ["go", "home"]].map(x => x.map(v => v ?? undefined)));
     eq("Chat: asking who you know somewhere is an exact match", G.searchDesk("who do I know at Alder").how, "exact");
     const at = (d, h) => new Date(2026, 11, d, h), base = { on:true, time:"17:00", alerted:"", lastAt:0, changedAt:+at(10, 12) };

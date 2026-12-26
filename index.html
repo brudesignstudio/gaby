@@ -296,7 +296,8 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
 .who{display:flex;flex-wrap:wrap;gap:2px 0}.who a{flex-basis:100%;color:var(--tan)}
 #chat-log>.her>.tries{display:flex;flex-wrap:wrap;gap:8px}.tries button{padding:7px 13px;border:1px solid var(--line-2);border-radius:99px;background:none;color:var(--ink);font-size:14px;cursor:pointer}.tries button:hover{background:var(--soft);border-color:var(--orange)}
 .ways{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:15px;color:var(--muted)}.ways b{color:var(--ink)}
-#chat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#chat-mic{display:grid;place-items:center;padding:0 12px}#chat-mic[hidden]{display:none}#chat-mic[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:var(--ground,#0A1630)}
+#chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 @media (max-width:900px){#chat,#chat.side{left:8px;right:8px;width:auto;top:calc(var(--top,68px) + 8px);bottom:auto;height:calc(var(--seen,100dvh) - var(--top,68px) - 16px)}#chat-in{font-size:16px}.chatting #toast{bottom:auto;top:12px}
   .touring #chat{height:calc(100dvh - var(--top,68px) - 290px)}}
 
@@ -321,6 +322,7 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
 .contact-in{flex:1 1 240px;min-width:0;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;overflow-wrap:anywhere}.contact-in>span{color:var(--muted)}
 .contact p{flex-basis:100%;margin:0;display:flex;flex-wrap:wrap;gap:2px 20px}.contact a{color:var(--tan)}
 @media (pointer:coarse){.contact a{padding-block:10px}}
+#chat-in{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -459,7 +461,7 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
 <section id="chat" role="dialog" aria-label="Chat with G.A.B.Y." hidden>
   <div class="chat-h"><b>Ask G.A.B.Y.</b><button type="button" class="btn quiet" id="chat-x">Close</button></div>
   <ul id="chat-log" aria-live="polite"></ul>
-  <form id="chat-form" autocomplete="off"><label class="sr" for="chat-in">Message G.A.B.Y.</label><input id="chat-in" type="text" enterkeyhint="send" placeholder="A name, a job or a command"><button class="btn primary">Send</button></form>
+  <form id="chat-form" autocomplete="off"><label class="sr" for="chat-in">Message G.A.B.Y.</label><input id="chat-in" type="text" enterkeyhint="send" placeholder="A name, a job or a command"><button type="button" class="btn" id="chat-mic" aria-label="Talk to G.A.B.Y." aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button class="btn primary">Send</button></form>
 </section>
 
 <dialog id="rec" aria-labelledby="rec-h"></dialog>
@@ -473,7 +475,7 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
     <p class="hint" id="snd-mic-note"></p>
     <div class="row"><button type="button" class="btn" id="snd-test">Hear G.A.B.Y.</button></div>
     <details id="say-list"><summary>What you can say</summary><ul class="says">
-      <li>“G.A.B.Y., what's next?”</li><li>“How am I doing?”</li><li>“Go to job match”</li><li>“Set role to project manager”</li><li>“Set location to Tampa”</li><li>“Build my search”</li><li>“Search LinkedIn”</li><li>“Search ZipRecruiter”</li><li>“Score this job”</li><li>“Read my scores”</li><li>“What are the gaps?”</li><li>“Download my resume”</li><li>“I applied to this”</li><li>“Mark Acme as interviewing”</li><li>“Show rejected”</li><li>“Save a backup”</li><li>“Turn off your voice”</li><li>“Stop listening”</li><li>“Start the demo”</li>
+      <li>“Hey Gaby” to open the chat, then any of these</li><li>“Hey Gaby, open up the settings”</li><li>“What's next?”</li><li>“How am I doing?”</li><li>“Go to job match”</li><li>“Set role to project manager”</li><li>“Set location to Tampa”</li><li>“Build my search”</li><li>“Search LinkedIn”</li><li>“Search ZipRecruiter”</li><li>“Score this job”</li><li>“Read my scores”</li><li>“What are the gaps?”</li><li>“Download my resume”</li><li>“I applied to this”</li><li>“Mark Acme as interviewing”</li><li>“Show rejected”</li><li>“Save a backup”</li><li>“Turn off your voice”</li><li>“Stop listening”</li><li>“Start the demo”</li>
     </ul></details>
   </section>
   <section id="set-backup"><h3>Save a backup</h3>
@@ -1715,9 +1717,9 @@ function showLook(look){
   // She speaks once she's done changing (09-mind.js)
   MIND.settled(() => { const line = look === "visual" ? "You found me." : "Back to my brain."; CHAT.on ? bubble(line) : toast(line); say(line); });
 }
-function ask(text){
-  text = text.trim(); if (!text) return; bubble(text, true); MIND.kick();
-  const look = lookFor(text); if (look) return showLook(look);
+function ask(text, spoken){
+  text = text.trim(); if (!text) return; bubble(spoken || text, true); MIND.kick();
+  const look = !spoken && lookFor(text); if (look) return showLook(look);
   let c = parseCommand(text); if (!c || c.do === "unknown") c = parseCommand("gaby " + text);
   if (c.do === "tour" && !TOUR.on) c = { do:c.arg === "next" ? "next" : "unknown" };
   if (c.do === "unknown") return findRecords(text);
@@ -1868,7 +1870,8 @@ $$("dialog").forEach(d => {
 /* ---------- G.A.B.Y.'s voice (audio) and voice commands (mic). Both switch on and off in Settings ----------
    Speech is the browser's own. The hard-won fixes for Chrome and Safari come from P.I.P.E.R. */
 const synth = window.speechSynthesis, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const VOICE = { speaking:false, endedAt:0, pick:null, run:0, utter:null };
+const VOICE = { speaking:false, endedAt:0, pick:null, run:0, utter:null, wait:null, told:false };
+const APPLE = /Apple/.test(navigator.vendor), VOICE_IOS = APPLE && navigator.maxTouchPoints > 1;
 const US_WOMEN = ["Ava", "Allison", "Susan", "Zoe", "Samantha", "Nicky", "Google US English", "Microsoft Aria", "Microsoft Jenny", "Microsoft Michelle", "Microsoft Zira"];
 const MEN = /\b(daniel|arthur|oliver|eddy|reed|rocko|grandpa|male|ryan|george|thomas|james|fred|albert|ralph|rishi|aaron|tom|guy|davis|tony|evan|nathan|alex)\b/i;
 function pickVoice(){
@@ -1878,28 +1881,52 @@ function pickVoice(){
 }
 synth?.addEventListener?.("voiceschanged", () => { VOICE.pick = pickVoice(); });
 const SAY_AS = [[/G\.A\.B\.Y\.(?=\s+[A-Z]|$)/g, "Gabby."], [/G\.A\.B\.Y\./g, "Gabby"], [/\bjuansi\b/gi, "Juan See"], [/\bresumes\b/gi, "résumés"], [/\bresume\b/gi, "résumé"], [/\bRIG\b/g, "rig"]];
-const hush = () => { VOICE.run++; synth?.cancel(); VOICE.speaking = false; VOICE.endedAt = Date.now(); };
+const hush = () => { VOICE.run++; synth?.cancel(); VOICE.speaking = false; VOICE.endedAt = Date.now(); if (VOICE_IOS) setTimeout(listen, 500); };
+/* Browsers keep a page silent until the first click or key press. A line that comes before that waits here and is said on that click.
+   Safari also needs one line to start inside the click itself, or it blocks everything she says later, so a silent word goes first. */
+let touched = false;
+const mayTalk = () => touched || !!navigator.userActivation?.hasBeenActive;
+function firstTouch(e){
+  if (!e.isTrusted || ["Tab", "Shift", "Control", "Alt", "Meta", "Escape"].includes(e.key)) return;
+  removeEventListener("click", firstTouch, true); removeEventListener("keydown", firstTouch, true); touched = true;
+  if (APPLE && synth && S.sound.voice){ const u = VOICE.utter = new SpeechSynthesisUtterance("ok"); u.volume = 0; synth.speak(u); }
+  const w = VOICE.wait; VOICE.wait = null;
+  if (w) setTimeout(() => { if (w.run === VOICE.run && Date.now() < w.until) say(w.text, w.said); }, 80);   // unless the click made her say something else
+  listen();
+}
+addEventListener("click", firstTouch, true); addEventListener("keydown", firstTouch, true);
+/* Her hello to someone coming back, once a visit */
+function greet(){
+  let met = true; try { met = !!sessionStorage.getItem(KEY + "met"); } catch(_){}
+  if (DEMO || !S.user || !S.sound.voice || met) return;
+  VOICE.wait = { text:`${$("#hi").textContent} ${$("#hi-sub").textContent}`, run:VOICE.run, until:Infinity, said:() => { try { sessionStorage.setItem(KEY + "met", 1); } catch(_){} } };
+}
+const noSound = () => VOICE_IOS ? "No sound came out. Turn off the iPhone's silent switch and turn the volume up." : "No sound came out. Check your volume and that this tab isn't muted. If both are fine, quit the browser fully and open it again.";
 /* Says a line. done runs once, whether she finished, was stopped, or the browser wouldn't speak. */
 function say(text, done){
   let t = String(text).replace(/\s+/g, " ").trim(); SAY_AS.forEach(([a, b]) => { t = t.replace(a, b); });
   if (!S.sound.voice || !synth || !t){ done?.(false); return; }
+  if (!mayTalk()){ VOICE.wait = { text, run:VOICE.run, until:Date.now() + 15000 }; done?.(false); return; }
   const busy = synth.speaking || synth.pending; if (busy) synth.cancel();
   VOICE.pick = VOICE.pick || pickVoice();
   const run = ++VOICE.run, parts = []; let i = 0, retried = false, over = false, guard;
   for (const s of t.split(/(?<=[.!?])\s+/)){ if (parts.length && parts.at(-1).length + s.length < 220) parts[parts.length - 1] += " " + s; else parts.push(s); }   // some browsers cut off one long line
-  const end = ok => { if (over) return; over = true; clearTimeout(guard); if (run === VOICE.run){ VOICE.speaking = false; VOICE.endedAt = Date.now(); } done?.(ok); };
+  const end = ok => { if (over) return; over = true; clearTimeout(guard); if (run === VOICE.run){ VOICE.speaking = false; VOICE.endedAt = Date.now(); if (VOICE_IOS) setTimeout(listen, 500);
+    if (!ok && !VOICE.told){ VOICE.told = true; setTimeout(() => toast(noSound(), 9000), 3500); } } done?.(ok); };   // said once a visit, after her words have had time to be read
   const next = () => {
     if (run !== VOICE.run) return end(false);
     const u = VOICE.utter = new SpeechSynthesisUtterance(parts[i]); let began = false;   // held on to, or Chrome can drop it mid-line
-    if (VOICE.pick) u.voice = VOICE.pick; u.lang = "en-US";
+    if (VOICE.pick && !retried) u.voice = VOICE.pick; u.lang = "en-US";
     const again = () => { retried = true; u.onend = u.onerror = null; clearTimeout(guard); synth.cancel(); setTimeout(next, 150); };
     guard = setTimeout(() => { if (run !== VOICE.run) return end(false); if (!retried) again(); else { synth.cancel(); end(false); } }, 2500);
     u.onstart = () => { began = true; clearTimeout(guard); guard = setTimeout(() => end(true), 3000 + parts[i].length * 110); };
-    u.onend = () => { clearTimeout(guard); if (run === VOICE.run && ++i < parts.length) next(); else end(run === VOICE.run); };
+    u.onend = () => { clearTimeout(guard); if (!began && run === VOICE.run) return retried ? end(false) : again();   // it "ended" without a sound, so try once more with the browser's own voice
+      if (run === VOICE.run && ++i < parts.length) next(); else end(run === VOICE.run); };
     u.onerror = e => { clearTimeout(guard); if (run === VOICE.run && /cancel|interrupt/.test(e.error) && !began && !retried) again(); else end(false); };
     synth.speak(u);
   };
-  VOICE.speaking = true; busy ? setTimeout(next, 120) : next();
+  VOICE.speaking = true; if (VOICE_IOS && rec){ const r = rec; rec = null; try { r.abort(); } catch(_){} }   // an iPhone plays her too quietly while the mic is open
+  busy ? setTimeout(next, 120) : next();
 }
 const reply = (text, ms, act) => {
   // With the chat open, she answers there
@@ -1908,9 +1935,10 @@ const reply = (text, ms, act) => {
 
 /* ---------- Listening ---------- */
 let rec = null, quickEnds = 0;
-const micOn = () => S.sound.mic && !!SR && !document.hidden;
+const micOn = () => S.sound.mic && !!SR && !document.hidden && !(VOICE_IOS && VOICE.speaking);
 function paintSound(){
-  $("#mic-pill").hidden = !(S.sound.mic && SR);
+  const on = S.sound.mic && !!SR; $("#mic-pill").hidden = !on;
+  $("#chat-mic").hidden = !SR; $("#chat-mic").setAttribute("aria-pressed", on); $("#chat-mic").title = on ? "Stop listening" : "Talk to G.A.B.Y."; $("#chat-in").placeholder = on ? "Listening. Talk or type" : "A name, a job or a command";
   $("#snd-voice").checked = S.sound.voice; $("#snd-voice").disabled = !synth; $("#snd-mic").checked = S.sound.mic && !!SR; $("#snd-mic").disabled = !SR;
   $("#snd-mic-note").textContent = SR ? "Your browser may send what it hears to its maker, like Google or Apple, to turn it into words. G.A.B.Y. keeps no recordings." : "This browser can't take voice commands. Try Chrome, Edge or Safari.";
 }
@@ -1922,12 +1950,17 @@ function listen(){
   r.onresult = e => {
     for (let k = e.resultIndex; k < e.results.length; k++){
       if (!e.results[k].isFinal) continue; const heard = e.results[k][0].transcript.trim(); if (!heard) continue;
-      // While she's talking the mic hears her too, so only "stop" counts
-      if (VOICE.speaking || Date.now() - VOICE.endedAt < 700){ if (parseCommand(heard)?.do === "hush") hush(); continue; }
+      // While she's talking the mic hears her too, so only "stop" and "Hey Gaby" count
+      if (VOICE.speaking || Date.now() - VOICE.endedAt < 700){ if (parseCommand(heard)?.do === "hush") hush(); else if (WAKE.exec(heard)?.index === 0){ hush(); hear(heard); } continue; }
       hear(heard);
     }
   };
-  r.onerror = e => { if (/not-allowed|service-not-allowed|audio-capture/.test(e.error)){ setMic(false); toast(e.error === "audio-capture" ? "No microphone was found, so voice commands are off." : "The browser blocked the microphone, so voice commands are off. Allow it in the site's settings, then turn them on again.", 7000); } };
+  r.onerror = e => {
+    if (e.error === "not-allowed" && !mayTalk()){ if (rec === r) rec = null; return; }   // Safari wants a click first after a reload; firstTouch tries again
+    const why = { "audio-capture":"No microphone was found", "not-allowed":"The browser blocked the microphone", "service-not-allowed":APPLE ? "Speech recognition is off on this device" : "This browser blocked speech recognition", network:"This browser couldn't reach its speech service" }[e.error];
+    const fix = { "not-allowed":" Allow it in the site's settings, then turn them on again.", "service-not-allowed":APPLE ? " Turn on Siri or Dictation in the device's settings, then try again." : " Try Chrome, Edge or Safari.", network:" Check your connection, or try Chrome, Edge or Safari." }[e.error] || "";
+    if (why){ setMic(false); toast(`${why}, so voice commands are off.${fix}`, 8000); }
+  };
   // Browsers stop after a pause, so it starts again. If it keeps stopping at once, something's wrong and it gives up.
   r.onend = () => { if (rec !== r) return; rec = null; quickEnds = Date.now() - t0 < 1000 ? quickEnds + 1 : 0; if (quickEnds > 5){ setMic(false); toast("Voice commands aren't working in this browser right now, so they're off."); } else setTimeout(listen, 300); };
   try { r.start(); } catch(_){ rec = null; }
@@ -1968,9 +2001,9 @@ function parseCommand(heard){
   if (is(/^(save|make|create) (a |my )?back ?up$/)) return cmd("backup");
   if (is(/^close( (settings|this|it))?$/)) return cmd("close");
   if (is(/^(?:go|take me)(?: back)? home$/) && named) return cmd("go", "home");
-  if (is(/^((?:go|take me|bring me)(?: back)? to|open|show(?: me)?)? ?(?:the |my )?(home|rig|job search|resume|job match|applications?|tracker|dashboard|settings)(?: page| tab)?$/) && (m[1] || named)) return cmd("go", PLACES[m[2]]);
+  if (is(/^((?:go|take me|bring me)(?: back)? to|open(?: up)?|pull up|bring up|show(?: me)?)? ?(?:the |my |your )?(home|rig|job search|resume|job match|applications?|tracker|dashboard|settings)(?: page| tab)?$/) && (m[1] || named)) return cmd("go", PLACES[m[2]]);
   if (is(/^(?:when is |when's |what's |show (?:me )?)?(?:my )?(?:next|upcoming) (?:interviews?|appointments?|meetings?)$|^when is my (?:interview|appointment)$|^(?:show (?:me )?)?(?:my )?(?:follow.?ups|appointments|schedule)$/)) return cmd("agenda");
-  if (named && is(/^(find|search(?: for)?|look up|look for|pull up|open|show me|who is|who's) (.+)$/)) return cmd("find", { q:o.slice(-m[2].length), open:/^(open|pull up)$/.test(m[1]) });
+  if (named && is(/^(find|search(?: for)?|look up|look for|pull up|open up|open|show me|who is|who's) (.+)$/)) return cmd("find", { q:o.slice(-m[2].length), open:/^(open|open up|pull up)$/.test(m[1]) });
   return named ? cmd("unknown", t) : null;
 }
 const go = view => { if (location.hash.slice(1) !== view) history.pushState(null, "", "#" + view); show(); };
@@ -1981,7 +2014,18 @@ function voiceOpen(link, view, what){
   const url = h ? h.go() : link.href, w = window.open(url, "_blank");
   if (w){ w.opener = null; reply(`Opening ${what}.`); } else { spotlight(link); setTimeout(() => link.classList.remove("spot"), 8000); reply("Your browser needs a click to open a new tab. I lit up the button."); }
 }
-function hear(heard){ const c = parseCommand(heard); if (!c) return; if (CHAT.on) bubble(heard, true); runCommand(c); }
+/* With the chat open, whatever you say is treated like something you typed. Otherwise only a real command counts. */
+/* "Hey Gaby" opens the chat. The command can follow in the same breath or come next. Browsers spell her name many ways, but it's always shown as Gaby. */
+const WAKE = /\b(?:hey|hi|hello|ok|okay)[,.!]? (?:g\.? ?a\.? ?b\.? ?y\b\.?|gabb?(?:y|i|ie|ey|e)\b)[\s,.!?]*/i;
+function hear(heard){
+  heard = heard.replace(/^(?:gabb?(?:y|i|ie|ey|e))\b/i, "Gaby");   // only when she's being called, so a contact named Gabby can still be found
+  const w = WAKE.exec(heard);
+  if (w){
+    if (!CHAT.on){ $("dialog[open]")?.close(); openChat(false); }
+    const rest = heard.slice(w.index + w[0].length).trim(), call = w[0].split(/[\s,.!?]/)[0].toLowerCase().replace(/^./, c => c.toUpperCase()) + " Gaby"; if (rest) return ask(rest, `${call}, ${rest}`);
+    bubble(call, true); bubble("I'm listening."); return;   // not said out loud, so she doesn't talk over the command
+  }
+  if (CHAT.on) return ask(heard, heard); const c = parseCommand(heard); if (c) runCommand(c); }
 function runCommand(c){
   const a = c.arg, j = S.job, r = j.result;
   // Moving around by voice pauses the tour, so the two don't fight over the page
@@ -2018,7 +2062,8 @@ function runCommand(c){
 const scoreWords = r => `Fit ${pct(r.fit)}, niche ${pct(r.niche)}, hard requirements ${pct(r.hard)}. ${r.avg !== null ? `The average is ${pct(r.avg)}. ` : ""}Your AI says ${r.worth ? "it's worth applying" : "it's probably not worth it"}.`;
 $("#snd-voice").addEventListener("change", e => { setVoice(e.target.checked); if (S.sound.voice) say("My voice is on."); });
 $("#snd-mic").addEventListener("change", e => setMic(e.target.checked));
-$("#snd-test").addEventListener("click", () => S.sound.voice ? say(`This is how I sound${S.user ? `, ${S.user}` : ""}.`, ok => { if (!ok) toast("No sound came out. Check your volume, or quit the browser and open it again."); }) : toast("G.A.B.Y.'s voice is off. Turn it on first."));
+$("#snd-test").addEventListener("click", () => S.sound.voice ? say(`This is how I sound${S.user ? `, ${S.user}` : ""}.`, ok => { if (!ok) toast(noSound(), 9000); }) : toast("G.A.B.Y.'s voice is off. Turn it on first."));
+$("#chat-mic").addEventListener("click", () => setMic(!S.sound.mic));
 $("#mic-pill").addEventListener("click", () => { setMic(false); toast("Voice commands are off"); });
 /* ---------- Sample data for index.html?demo. A made-up person; nothing here is saved. ---------- */
 const DEMO_CV = `Maya Torres
@@ -2370,11 +2415,11 @@ new ResizeObserver(() => document.documentElement.style.setProperty("--top", $("
 document.documentElement.style.setProperty("--top", $("#top").offsetHeight + "px");
 // A change in another tab shows up here, so two open tabs don't overwrite each other
 addEventListener("storage", e => { if (DEMO) return; if (!e.key || e.key.startsWith(KEY)){ loadAll(); HIST.reset(); if (!document.activeElement?.matches("input,textarea,select") && !$("dialog[open]")) renderAll(false); } });
-renderAll(); paintSound(); listen();
+renderAll(); paintSound(); listen(); greet();
 // Fonts can change her height as they load, so line the section up again unless they've already scrolled
 { const at = scrollY; document.fonts?.ready.then(() => { if (scrollY === at && pageNow() !== "home") toSection(pageNow()); }); }
 if (!DEMO){ setInterval(checkReminder, 30000); setTimeout(checkReminder, 1500); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkReminder(); }); }
-if (DEMO) window.GABY_TEST = { S, HIST, searchDesk, ask, calEvent, googleUrl, outlookUrl, icsText, interviewPrompt, cleanMeet, clearPage, openApp, parseCommand, hear, STEPS, isDemoName, cleanBoolean, splitLocation, parseReply, scrub, guessContact, guessAuth, readDocx, readResume, readBackup, backupBlob, layoutResume, writePDF, fileName, coverPrompt, readLetter, parseLetter, layoutLetter, textWidth, boardUrls, llmUrl, LLMS, cleanResult, scoreWords, reminderDue, normalize, scorePrompt, tailorPrompt, rigPrompt, isOwnPrompt, safeUrl, DEMO_RESUME };
+if (DEMO) window.GABY_TEST = { S, HIST, VOICE, CHAT, closeChat, say, searchDesk, ask, calEvent, googleUrl, outlookUrl, icsText, interviewPrompt, cleanMeet, clearPage, openApp, parseCommand, hear, STEPS, isDemoName, cleanBoolean, splitLocation, parseReply, scrub, guessContact, guessAuth, readDocx, readResume, readBackup, backupBlob, layoutResume, writePDF, fileName, coverPrompt, readLetter, parseLetter, layoutLetter, textWidth, boardUrls, llmUrl, LLMS, cleanResult, scoreWords, reminderDue, normalize, scorePrompt, tailorPrompt, rigPrompt, isOwnPrompt, safeUrl, DEMO_RESUME };
 })();
 </script>
 </body>
