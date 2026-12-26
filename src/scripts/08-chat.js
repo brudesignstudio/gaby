@@ -115,8 +115,8 @@ function ask(text, spoken){
   if (c.do === "tour" && !TOUR.on) c = { do:c.arg === "next" ? "next" : "unknown" };
   if (c.do === "unknown") return findRecords(text);
   if (c.do === "help"){ const d = document.createElement("div"); d.innerHTML = `<ul class="ways"><li><b>Find anything:</b> Dana, Tampa, “phone number for Luis”</li><li><b>Open a record:</b> open Ridgeway</li><li><b>Update a job:</b> mark Ridgeway as interviewing</li><li><b>See a stage:</b> show rejected</li><li><b>Get around:</b> go to job match</li><li><b>Work the search:</b> set role to project manager, build my search</li><li><b>Job Match:</b> read my scores, read my gaps, download my resume</li><li><b>Save:</b> save a backup</li></ul>`; return answer("Here's what I can do.", d); }
-  const page = pageNow(), said = CHAT.said; runCommand(c);
-  if (CHAT.on && CHAT.said === said && !["copy", "hush", "find"].includes(c.do)) bubble(c.do === "go" ? "Here you go." : "Okay.");
+  const page = pageNow(), said = CHAT.said, spoke = VOICE.run, waiting = VOICE.wait; runCommand(c);
+  if (CHAT.on && CHAT.said === said && !["copy", "hush", "find"].includes(c.do)) { const line = c.do === "go" ? "Here you go." : "Okay."; bubble(line); if (VOICE.run === spoke && VOICE.wait === waiting) say(line); }
   // The page they asked for shouldn't be hidden behind the chat
   if (CHAT.on && pageNow() !== page){ if (NARROW.matches){ closeChat(); toast(CHAT.last, 4500); } else $("#chat").classList.toggle("side", pageNow() !== "home"); }
 }

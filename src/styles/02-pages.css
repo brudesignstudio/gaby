@@ -200,3 +200,5 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
 .contact p{flex-basis:100%;margin:0;display:flex;flex-wrap:wrap;gap:2px 20px}.contact a{color:var(--tan)}
 @media (pointer:coarse){.contact a{padding-block:10px}}
 #chat-in{flex:1;min-width:0}
+
+.chat-h #chat-voice{margin-left:auto}#chat-voice[aria-pressed=false]{color:var(--orange)}

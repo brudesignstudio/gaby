@@ -1,7 +1,7 @@
 /* ---------- G.A.B.Y.'s voice (audio) and voice commands (mic). Both switch on and off in Settings ----------
    Speech is the browser's own. The hard-won fixes for Chrome and Safari come from P.I.P.E.R. */
 const synth = window.speechSynthesis, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const VOICE = { speaking:false, endedAt:0, pick:null, run:0, utter:null, wait:null, told:false };
+const VOICE = { speaking:false, endedAt:0, pick:null, run:0, utter:null, wait:null, told:false, askedAt:0 };
 const APPLE = /Apple/.test(navigator.vendor), VOICE_IOS = APPLE && navigator.maxTouchPoints > 1;
 const US_WOMEN = ["Ava", "Allison", "Susan", "Zoe", "Samantha", "Nicky", "Google US English", "Microsoft Aria", "Microsoft Jenny", "Microsoft Michelle", "Microsoft Zira"];
 const MEN = /\b(daniel|arthur|oliver|eddy|reed|rocko|grandpa|male|ryan|george|thomas|james|fred|albert|ralph|rishi|aaron|tom|guy|davis|tony|evan|nathan|alex)\b/i;
@@ -19,7 +19,7 @@ let touched = false;
 const mayTalk = () => touched || !!navigator.userActivation?.hasBeenActive;
 function firstTouch(e){
   if (!e.isTrusted || ["Tab", "Shift", "Control", "Alt", "Meta", "Escape"].includes(e.key)) return;
-  removeEventListener("click", firstTouch, true); removeEventListener("keydown", firstTouch, true); touched = true;
+  removeEventListener("click", firstTouch, true); removeEventListener("keydown", firstTouch, true); touched = true; paintSound();
   if (APPLE && synth && S.sound.voice){ const u = VOICE.utter = new SpeechSynthesisUtterance("ok"); u.volume = 0; synth.speak(u); }
   const w = VOICE.wait; VOICE.wait = null;
   if (w) setTimeout(() => { if (w.run === VOICE.run && Date.now() < w.until) say(w.text, w.said); }, 80);   // unless the click made her say something else
@@ -37,7 +37,7 @@ const noSound = () => VOICE_IOS ? "No sound came out. Turn off the iPhone's sile
 function say(text, done){
   let t = String(text).replace(/\s+/g, " ").trim(); SAY_AS.forEach(([a, b]) => { t = t.replace(a, b); });
   if (!S.sound.voice || !synth || !t){ done?.(false); return; }
-  if (!mayTalk()){ VOICE.wait = { text, run:VOICE.run, until:Date.now() + 15000 }; done?.(false); return; }
+  if (!mayTalk()){ VOICE.wait = { text, run:VOICE.run, until:Date.now() + 60000 }; paintSound(); done?.(false); return; }
   const busy = synth.speaking || synth.pending; if (busy) synth.cancel();
   VOICE.pick = VOICE.pick || pickVoice();
   const run = ++VOICE.run, parts = []; let i = 0, retried = false, over = false, guard;
@@ -69,6 +69,8 @@ let rec = null, quickEnds = 0;
 const micOn = () => S.sound.mic && !!SR && !document.hidden && !(VOICE_IOS && VOICE.speaking);
 function paintSound(){
   const on = S.sound.mic && !!SR; $("#mic-pill").hidden = !on;
+  $("#talk-pill").hidden = !(S.sound.voice && synth && !mayTalk() && (on || VOICE.wait));
+  $("#chat-voice").hidden = !synth; $("#chat-voice").setAttribute("aria-pressed", S.sound.voice); $("#chat-voice").textContent = S.sound.voice ? "Voice on" : "Voice off";
   $("#chat-mic").hidden = !SR; $("#chat-mic").setAttribute("aria-pressed", on); $("#chat-mic").title = on ? "Stop listening" : "Talk to G.A.B.Y."; $("#chat-in").placeholder = on ? "Listening. Talk or type" : "A name, a job or a command";
   $("#snd-voice").checked = S.sound.voice; $("#snd-voice").disabled = !synth; $("#snd-mic").checked = S.sound.mic && !!SR; $("#snd-mic").disabled = !SR;
   $("#snd-mic-note").textContent = SR ? "Your browser may send what it hears to its maker, like Google or Apple, to turn it into words. G.A.B.Y. keeps no recordings." : "This browser can't take voice commands. Try Chrome, Edge or Safari.";
@@ -80,7 +82,10 @@ function listen(){
   const r = rec = new SR(), t0 = Date.now(); r.lang = "en-US"; r.continuous = true; r.interimResults = false;
   r.onresult = e => {
     for (let k = e.resultIndex; k < e.results.length; k++){
-      if (!e.results[k].isFinal) continue; const heard = e.results[k][0].transcript.trim(); if (!heard) continue;
+      if (!e.results[k].isFinal) continue; let heard = e.results[k][0].transcript.trim();
+      // The mic can pick up her own "Yes?" in front of the command that follows it
+      if (Date.now() - VOICE.askedAt < 10000){ heard = heard.replace(/^(?:yes|yeah|yep)\b[\s,.!?]*/i, ""); if (heard){ VOICE.askedAt = 0; hush(); hear(heard); } continue; }
+      if (!heard) continue;
       // While she's talking the mic hears her too, so only "stop" and "Hey Gaby" count
       if (VOICE.speaking || Date.now() - VOICE.endedAt < 700){ if (parseCommand(heard)?.do === "hush") hush(); else if (WAKE.exec(heard)?.index === 0){ hush(); hear(heard); } continue; }
       hear(heard);
@@ -154,7 +159,7 @@ function hear(heard){
   if (w){
     if (!CHAT.on){ $("dialog[open]")?.close(); openChat(false); }
     const rest = heard.slice(w.index + w[0].length).trim(), call = w[0].split(/[\s,.!?]/)[0].toLowerCase().replace(/^./, c => c.toUpperCase()) + " Gaby"; if (rest) return ask(rest, `${call}, ${rest}`);
-    bubble(call, true); bubble("I'm listening."); return;   // not said out loud, so she doesn't talk over the command
+    bubble(call, true); bubble("I'm listening."); VOICE.askedAt = Date.now(); say("Yes?"); return;
   }
   if (CHAT.on) return ask(heard, heard); const c = parseCommand(heard); if (c) runCommand(c); }
 function runCommand(c){
@@ -194,5 +199,7 @@ const scoreWords = r => `Fit ${pct(r.fit)}, niche ${pct(r.niche)}, hard requirem
 $("#snd-voice").addEventListener("change", e => { setVoice(e.target.checked); if (S.sound.voice) say("My voice is on."); });
 $("#snd-mic").addEventListener("change", e => setMic(e.target.checked));
 $("#snd-test").addEventListener("click", () => S.sound.voice ? say(`This is how I sound${S.user ? `, ${S.user}` : ""}.`, ok => { if (!ok) toast(noSound(), 9000); }) : toast("G.A.B.Y.'s voice is off. Turn it on first."));
+$("#chat-voice").addEventListener("click", () => { setVoice(!S.sound.voice); if (S.sound.voice) say("My voice is on."); });
+$("#talk-pill").addEventListener("click", () => { if (!VOICE.wait) setTimeout(() => { if (!VOICE.speaking) say("Now I can talk."); }, 200); });
 $("#chat-mic").addEventListener("click", () => setMic(!S.sound.mic));
 $("#mic-pill").addEventListener("click", () => { setMic(false); toast("Voice commands are off"); });

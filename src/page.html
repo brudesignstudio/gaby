@@ -4,7 +4,7 @@
   <nav class="tabs" aria-label="Pages">
     <a href="#rig">RIG</a><a href="#resume">My Resume</a><a href="#match">Job Match</a><a href="#tracker">Applications</a>
   </nav>
-  <div class="top-end"><button type="button" class="pill" id="mic-pill" aria-label="Voice commands are on. Turn them off" hidden>Listening</button><button type="button" class="pill plain" id="demo-exit" hidden>Exit demo</button>
+  <div class="top-end"><button type="button" class="pill" id="mic-pill" aria-label="Voice commands are on. Turn them off" hidden>Listening</button><button type="button" class="pill" id="talk-pill" hidden>Click to hear me</button><button type="button" class="pill plain" id="demo-exit" hidden>Exit demo</button>
   <button type="button" class="btn quiet gear" id="open-set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><span>Settings</span></button></div>
 </header>
 
@@ -131,7 +131,7 @@
 </main>
 
 <section id="chat" role="dialog" aria-label="Chat with G.A.B.Y." hidden>
-  <div class="chat-h"><b>Ask G.A.B.Y.</b><button type="button" class="btn quiet" id="chat-x">Close</button></div>
+  <div class="chat-h"><b>Ask G.A.B.Y.</b><button type="button" class="btn quiet" id="chat-voice" aria-label="G.A.B.Y.'s voice" aria-pressed="true">Voice on</button><button type="button" class="btn quiet" id="chat-x">Close</button></div>
   <ul id="chat-log" aria-live="polite"></ul>
   <form id="chat-form" autocomplete="off"><label class="sr" for="chat-in">Message G.A.B.Y.</label><input id="chat-in" type="text" enterkeyhint="send" placeholder="A name, a job or a command"><button type="button" class="btn" id="chat-mic" aria-label="Talk to G.A.B.Y." aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button class="btn primary">Send</button></form>
 </section>
