@@ -43,10 +43,10 @@ function layoutLetter(text, contact, { company, title, date }){
   let pages = at(1); if (pages.length > 1) for (const k of [.96, .92, .88]){ const p = at(k); if (p.length === 1){ pages = p; break; } }
   return { pages, missing:[...missing] };
 }
-function letterFile(text, company, title, date){
-  const name = fileName("CL", S.cv.name, company, title);
-  saveFile(writePDF(layoutLetter(text, S.cv, { company, title, date }).pages, { title:[S.cv.name, "Cover letter"].filter(Boolean).join(", "), author:S.cv.name }), name).then(how => { if (how) toast(savedWords(how, name), 5000); });
+function letterPDF(text, company, title, date){
+  return { name:fileName("CL", S.cv.name, company, title), blob:writePDF(layoutLetter(text, S.cv, { company, title, date }).pages, { title:[S.cv.name, "Cover letter"].filter(Boolean).join(", "), author:S.cv.name }) };
 }
+const letterFile = (...job) => savePDF(letterPDF(...job));
 
 /* The panel on Job Match */
 function paintCover(){

@@ -18,7 +18,7 @@ const SHAPES = {
   job: { company:"", title:"", url:"", about:"", jd:"", result:null, resume:"", checks:"", reply:"", appId:"", cover:false, letter:"", letterKey:"" },
   apps: [],
   sound: { voice:true, mic:false },
-  backup: { on:true, time:"17:00", lastAt:0, changedAt:0, file:"", alerted:"" }
+  backup: { on:true, time:"17:00", lastAt:0, changedAt:0, file:"", alerted:"", often:true, dirtyAt:0, nagAt:0 }   // dirtyAt: the first change since the last backup. nagAt: the last reminder
 };
 const APP_SHAPE = { id:"", company:"", title:"", url:"", date:"", stage:"applied", log:[], scores:null, about:"", jd:"", resume:"", letter:"", notes:"", next:"", contacts:[], meets:[], prep:"" };
 const shaped = (shape, v) => {
@@ -70,7 +70,7 @@ function save(name, quiet){
   if (!quiet) HIST.mark(name);
   try {
     raw.set(name, JSON.stringify(S[name]));
-    if (DATA.includes(name)){ S.backup.changedAt = Date.now(); raw.set("backup", JSON.stringify(S.backup)); }
+    if (DATA.includes(name)){ const b = S.backup, now = Date.now(); if (b.changedAt <= b.lastAt || !b.dirtyAt) b.dirtyAt = now; b.changedAt = now; raw.set("backup", JSON.stringify(S.backup)); }
     fullWarned = false;
   } catch(_){
     if (!fullWarned) toast("This browser is out of room, so that change wasn't saved. Save a backup, then delete some old applications.", 7000);
@@ -128,10 +128,11 @@ function download(blob, name){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e5);   // an iPhone asks before it downloads, so the file has to wait
 }
-/* Saves a file where the person can find it. Returns what happened: "saved", "asked" (Safari on iPhone shows its own Download question), "shared" or "" (cancelled) */
+/* Saves a file where the person can find it. On an iPhone or iPad that's the share sheet, where Save to Files can put it in any folder.
+   Returns what happened: "saved", "asked" (an iPhone that can't share the file shows its Download question instead), "shared" or "" (cancelled) */
 async function saveFile(blob, name){
   const file = new File([blob], name, { type:blob.type });
-  if (IOS && !IOS_SAFARI && navigator.canShare?.({ files:[file] })){
+  if (IOS && navigator.canShare?.({ files:[file] })){
     try { await navigator.share({ files:[file] }); return "shared"; } catch(e){ if (e?.name === "AbortError") return ""; }
   }
   download(blob, name); return IOS ? "asked" : "saved";

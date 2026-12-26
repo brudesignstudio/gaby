@@ -150,13 +150,18 @@
       <li>“Hey Gaby” to open the chat, then any of these</li><li>“Hey Gaby, open up the settings”</li><li>“What's next?”</li><li>“How am I doing?”</li><li>“Go to job match”</li><li>“Set role to project manager”</li><li>“Set location to Tampa”</li><li>“Build my search”</li><li>“Search LinkedIn”</li><li>“Search ZipRecruiter”</li><li>“Score this job”</li><li>“Read my scores”</li><li>“What are the gaps?”</li><li>“Download my resume”</li><li>“I applied to this”</li><li>“Mark Acme as interviewing”</li><li>“Show rejected”</li><li>“Save a backup”</li><li>“Turn off your voice”</li><li>“Stop listening”</li><li>“Start the demo”</li>
     </ul></details>
   </section>
+  <section id="set-folder"><h3>Your G.A.B.Y. folder</h3>
+    <p class="hint">One place for every resume and cover letter, plus your backups. G.A.B.Y. never deletes any of them, so clear out old backups whenever you like.</p>
+    <p class="hint" id="bk-where"></p>
+    <div class="row"><button type="button" class="btn" id="bk-dir">Set up my folder</button></div>
+  </section>
   <section id="set-backup"><h3>Save a backup</h3>
     <p class="hint">Your work lives in this browser. If its memory gets cleared, this one small file brings everything back.</p>
     <p id="bk-last"></p>
-    <div class="row"><button type="button" class="btn primary" id="bk-save">Save backup</button><button type="button" class="btn" id="bk-dir">Choose folder</button></div>
-    <p class="hint" id="bk-where"></p>
+    <div class="row"><button type="button" class="btn primary" id="bk-save">Save backup</button></div>
   </section>
-  <section><h3>Daily reminder</h3>
+  <section><h3>Reminders</h3>
+    <label class="check"><input type="checkbox" id="rm-often"> Remind me to save every 45 minutes and after each application</label>
     <div class="row"><label class="check"><input type="checkbox" id="rm-on"> Remind me to save every day at</label><label class="sr" for="rm-time">Reminder time</label><input type="time" id="rm-time"></div>
     <p class="hint">G.A.B.Y. can only remind you while it's open in a tab. If you miss one, it asks the next time you open it. For a reminder that works even when it's closed, add it to your calendar.</p>
     <div class="row"><button type="button" class="btn" id="rm-ics">Add to my calendar</button><button type="button" class="btn" id="rm-notify">Turn on desktop alerts</button></div>

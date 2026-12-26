@@ -154,6 +154,10 @@ document.querySelector("#app").onload = async e => {
     eq("Reminder: not before the set time", G.reminderDue(base, at(10, 16)), ""); eq("Reminder: due at the set time", G.reminderDue(base, at(10, 17)), "2026-12-10 day");
     eq("Reminder: once a day", G.reminderDue({ ...base, alerted:"2026-12-10 day" }, at(10, 18)), ""); eq("Reminder: again the next day if still not saved", G.reminderDue({ ...base, alerted:"2026-12-10 day" }, at(11, 17)), "2026-12-11 day");
     eq("Reminder: a missed one asks on opening", G.reminderDue(base, at(11, 9)), "2026-12-11 missed"); eq("Reminder: quiet when all is saved", G.reminderDue({ ...base, lastAt:+at(10, 13) }, at(10, 18)), ""); eq("Reminder: off means off", G.reminderDue({ ...base, on:false }, at(10, 18)), "");
+    eq("Backups are named mmddyy-backup.gaby", [G.bkName(new Date(2026, 11, 26)), G.bkName(new Date(2027, 0, 5))], ["122626-backup.gaby", "010527-backup.gaby"]);
+    { const n = { often:true, lastAt:1, changedAt:+at(10, 12), dirtyAt:+at(10, 12), nagAt:0 }, m = x => +at(10, 12) + x * 6e4;
+      eq("45-minute reminder: counts from the first unsaved change", [44, 45].map(x => G.nagDue(n, m(x))), [false, true]); eq("45-minute reminder: again 45 minutes after the last one", [89, 90].map(x => G.nagDue({ ...n, nagAt:m(45) }, m(x))), [false, true]);
+      eq("45-minute reminder: quiet when all is saved, or turned off", [G.nagDue({ ...n, lastAt:m(1) }, m(99)), G.nagDue({ ...n, often:false }, m(99))], [false, false]); }
   } catch(err){ ok("Ran without errors", false, err.stack); }
   document.querySelector("#sum").textContent = bad ? `${bad} failed, ${good} passed` : `All ${good} checks passed`;
 };

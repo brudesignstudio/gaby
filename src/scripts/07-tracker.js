@@ -83,10 +83,12 @@ function openApp(id){
     // An empty one opened by accident doesn't stay
     if (S.apps.includes(a) && !a.title.trim() && !a.company.trim() && !a.notes.trim() && !a.url.trim() && !a.jd.trim() && !a.contacts.length && !a.meets.length){ S.apps.splice(S.apps.indexOf(a), 1); save("apps"); HIST.forget(); }
     renderTracker(); renderMatch();
+    if (NEW_APP === a.id){ NEW_APP = ""; if (S.apps.includes(a)) afterApplying(a); }
   };
   openDialog(d);
 }
-$("#app-add").addEventListener("click", () => { openApp(addApp({}).id); $("#a-title").focus(); });
+let NEW_APP = "";   // added by hand, still being filled in
+$("#app-add").addEventListener("click", () => { openApp(NEW_APP = addApp({}).id); $("#a-title").focus(); });
 $("#app-find").addEventListener("input", e => { FIND = e.target.value; renderList(); });
 $("#app-all").addEventListener("click", () => { FILTER = ""; renderTracker(); });
 $("#dash").addEventListener("click", e => { const b = e.target.closest("[data-stage]"); if (!b) return; FILTER = FILTER === b.dataset.stage ? "" : b.dataset.stage; renderTracker(); $(`[data-stage="${b.dataset.stage}"]`).focus(); });

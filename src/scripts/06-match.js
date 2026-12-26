@@ -116,6 +116,6 @@ $("#view-match").addEventListener("click", e => {
     const same = S.apps.find(a => sameJob(a, j));
     if (same){ j.appId = same.id; save("job"); if (!same.letter && letterToSend()){ same.letter = letterToSend(); save("apps"); } renderMatch(); toast(`You already have this one from ${fmtDay(same.date)}`, 6000, { label:"Open it", fn:() => openApp(same.id) }); return; }
     const a = addApp({ company:j.company.trim(), title:j.title.trim(), url:j.url.trim(), about:j.about, jd:j.jd, resume:j.resume, letter:letterToSend(), scores:cleanScores(j.result) });
-    j.appId = a.id; save("job"); renderMatch(); toast("Added to your applications", 5000, { label:"See them all", fn:() => { location.hash = "tracker"; } });
+    j.appId = a.id; save("job"); renderMatch(); afterApplying(a);
   }
 });

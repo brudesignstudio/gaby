@@ -1,46 +1,33 @@
 /* ---------- Settings: which AI, backups, the daily reminder, restore ----------
-   A backup is every saved thing as gzipped JSON, named like 12.25.26 Backup.gaby */
-const setDlg = $("#set"), BK_FOLDERS = "showDirectoryPicker" in window, GZIP = "CompressionStream" in window;
+   A backup is every saved thing as gzipped JSON, named like 122526-backup.gaby. Backups are never replaced or deleted. */
+const setDlg = $("#set"), GZIP = "CompressionStream" in window;
 const DATA = Object.keys(SHAPES).filter(k => !["backup", "sound", "look"].includes(k));   // the reminder, voice, mic and how she looks belong to this computer, not the backup
-const bkName = (d = new Date()) => `${d.getMonth() + 1}.${d.getDate()}.${String(d.getFullYear()).slice(-2)} Backup.gaby`;
-/* The chosen folder is kept in IndexedDB, the only place a browser can remember it */
-async function folderKV(v){
-  try {
-    const db = await new Promise((ok, no) => { const r = indexedDB.open("gaby", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-    return await new Promise((ok, no) => { const st = db.transaction("kv", v ? "readwrite" : "readonly").objectStore("kv"), r = v ? st.put(v, "dir") : st.get("dir"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-  } catch(_){ return null; }
-}
-let DIR = null; if (BK_FOLDERS) folderKV().then(h => { DIR = h || null; renderSettings(); });
+const bkName = (d = new Date()) => [d.getMonth() + 1, d.getDate(), d.getFullYear() % 100].map(n => String(n).padStart(2, "0")).join("") + "-backup.gaby";
 
-async function backupBlob(){
-  const json = JSON.stringify({ app:"G.A.B.Y.", kind:"backup", v:1, saved:new Date().toISOString(), data:Object.fromEntries(DATA.map(k => [k, S[k]])) });
+async function backupBlob(at = Date.now()){
+  const json = JSON.stringify({ app:"G.A.B.Y.", kind:"backup", v:1, saved:new Date(at).toISOString(), data:Object.fromEntries(DATA.map(k => [k, S[k]])) });
   if (!GZIP) return new Blob([json], { type:"application/json" });
   return new Blob([await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()], { type:"application/octet-stream" });   // called gzip, Safari may unpack or rename it
 }
-async function writeFolder(blob, name, ask){
-  if (!DIR) return false;
-  try {
-    let p = await DIR.queryPermission({ mode:"readwrite" }); if (p !== "granted" && ask) p = await DIR.requestPermission({ mode:"readwrite" });
-    if (p !== "granted") return false;
-    const w = await (await DIR.getFileHandle(name, { create:true })).createWritable(); await w.write(blob); await w.close(); return true;
-  } catch(_){ return false; }
-}
-/* auto: the daily check saving on its own, with no click to ask the browser for the folder */
+/* auto: the daily check saving on its own, with no click to ask the browser for the folder. */
 async function saveBackup(auto){
   if (DEMO){ toast("This is the demo, so there's nothing to save. In the real G.A.B.Y., this makes your backup file."); return false; }
-  const at = Date.now(), name = bkName(), blob = await backupBlob(); let where = "", how = "";
-  if (await writeFolder(blob, name, !auto)) where = `the ${DIR.name} folder`; else if (auto) return false; else { how = await saveFile(blob, name); if (!how) return false; }
+  const at = Date.now(), blob = await backupBlob(at), inFolder = await canWrite(!auto) && await putBackup(blob, bkName()), name = inFolder || bkName(); let how = "";
+  if (!inFolder){ if (auto) return false; how = await saveFile(blob, name); if (!how) return false; }
   S.backup.lastAt = at; S.backup.file = name; save("backup"); renderSettings();
-  toast(`${how ? savedWords(how, name) : `Saved “${name}” to ${where}`} (${Math.max(1, Math.round(blob.size / 1024))} KB)`, how === "asked" ? 8000 : 5000); return true;
+  toast(`${how ? savedWords(how, name) : `Saved “${name}” to your ${DIR.name} folder`} (${Math.max(1, Math.round(blob.size / 1024))} KB)`, how ? 8000 : 5000, how && offerFolder()); return true;
 }
 const fmtWhen = t => new Date(t).toLocaleString("en-US", { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
 function renderSettings(){
   const b = S.backup;
   $("#set-llm").innerHTML = Object.entries(LLMS).map(([id, x]) => `<label><input type="radio" name="llm" value="${id}"${llm() === x ? " checked" : ""}><b>${x.name}</b><small>${x.by}</small></label>`).join("");
   $("#bk-last").textContent = b.lastAt ? `Last saved ${fmtWhen(b.lastAt)}${b.changedAt > b.lastAt ? ". You've made changes since." : ". Everything is backed up."}` : "You haven't saved one yet.";
-  $("#bk-dir").hidden = !BK_FOLDERS; $("#bk-dir").textContent = DIR ? "Change folder" : "Choose folder";
-  $("#bk-where").textContent = DIR ? `Saves to “${DIR.name}”. While G.A.B.Y. is open, it can save there by itself at reminder time.` : IOS ? HOME_APP ? "Tap Save to Files, then pick Downloads." : "Saves to Downloads in your Files app. Safari can erase a site's data if you don't open it for about a week, so save often." : BK_FOLDERS ? "Saves to your downloads. Choose a folder and G.A.B.Y. can save there by itself." : "Saves to your downloads.";
-  $("#rm-on").checked = b.on; $("#rm-time").value = b.time; $("#set-name").value = S.user; $("#set-demo-row").hidden = DEMO; paintSound();
+  $("#bk-dir").hidden = !BK_FOLDERS; $("#bk-dir").textContent = DIR ? "Change folder" : "Set up my folder";
+  $("#bk-where").textContent = DIR ? `Everything goes in “${DIR.name}”. Your browser may ask you to allow it again after you reopen G.A.B.Y.`
+    : BK_FOLDERS ? `Pick a place, like a new folder inside Documents. If it already has other files in it, G.A.B.Y. makes a “${FOLDER}” folder inside.`
+    : IOS ? "When you save, tap Save to Files. The first time, make a new folder called G.A.B.Y. and save there. After that, pick the same folder each time. If Files says a file is already there, tap Keep Both."
+    : "This browser can't save straight into a folder, so files go to your downloads. G.A.B.Y. can use a folder in Chrome or Edge.";
+  $("#rm-on").checked = b.on; $("#rm-often").checked = b.often; $("#rm-time").value = b.time; $("#set-name").value = S.user; $("#set-demo-row").hidden = DEMO; paintSound();
   const N = window.Notification; $("#rm-notify").hidden = IOS || !N || N.permission !== "default";
 }
 function openSettings(){ $("#bk-found").innerHTML = ""; renderSettings(); openDialog(setDlg); }
@@ -50,14 +37,25 @@ $("#open-set").addEventListener("click", openSettings);
 function setLook(look){ S.look = look; save("look"); MIND.kick(); }
 $("#set-llm").addEventListener("change", e => { S.llm = e.target.value; save("llm"); applyLLM(); renderMatch(); toast(`Prompts now open in ${llm().name}`); });
 $("#bk-save").addEventListener("click", () => saveBackup(false));
-$("#bk-dir").addEventListener("click", async () => {
-  if (DEMO){ toast("Folders can only be chosen outside the demo."); return; }
-  try { DIR = await showDirectoryPicker({ id:"gaby-backups", mode:"readwrite", startIn:"documents" }); await folderKV(DIR); renderSettings(); toast(`Backups will go in “${DIR.name}”`); }
-  catch(e){ if (e?.name !== "AbortError") toast("The browser wouldn't open that folder. Try another one."); }
-});
 $("#set-name").addEventListener("change", e => { const n = e.target.value.trim(); if (isDemoName(n) && !DEMO) return startDemo(); S.user = n; save("user"); renderHome(); });
 
-/* ---------- Daily reminder ---------- */
+/* ---------- Reminders: every 45 minutes, after each application, and once a day ---------- */
+/* buttons: [label, what it does], the main one first. An open dialog covers everything outside it, so the card goes inside. */
+function showCard(title, body, buttons){
+  const box = $("#alerts"); $("#toast").classList.remove("show"); ($("dialog[open]") || document.body).append(box);
+  box.innerHTML = `<div class="alert" role="alertdialog" aria-label="${esc(title)}"><b>${esc(title)}</b><p>${esc(body)}</p><div class="row">${buttons.map(([label], i) => `<button type="button" class="btn ${i === 0 ? "primary" : i === buttons.length - 1 ? "quiet" : ""}">${esc(label)}</button>`).join("")}</div></div>`;
+  $$("button", box).forEach((b, i) => { b.onclick = () => { box.innerHTML = ""; buttons[i][1]?.(); }; });
+}
+const howSaved = () => DIR ? "One click saves a new backup to your folder." : IOS ? "Put it in your G.A.B.Y. folder." : "One click saves everything to one small file.";
+/* A new application: its resume and cover letter go in the folder, then the reminder to back up */
+async function afterApplying(a){
+  const see = () => { location.hash = "tracker"; };
+  if (DEMO || !S.backup.often){ toast("Added to your applications", 5000, { label:"See them all", fn:see }); if (!DEMO) await fileDocs(a, true); return; }
+  const n = await fileDocs(a, true);
+  S.backup.nagAt = Date.now(); save("backup");
+  showCard("Added to your applications", `${n ? `${n > 1 ? "Your resume and cover letter are" : "The file you sent is"} in your ${DIR.name} folder. ` : ""}Now save your backup. ${howSaved()}`, [["Save backup", () => saveBackup(false)], ["See them all", see], ["Not now"]]);
+}
+$("#rm-often").addEventListener("change", e => { S.backup.often = e.target.checked; save("backup"); toast(S.backup.often ? "45-minute reminder on" : "45-minute reminder off"); });
 $("#rm-on").addEventListener("change", e => { S.backup.on = e.target.checked; save("backup"); toast(S.backup.on ? "Daily reminder on" : "Daily reminder off"); });
 $("#rm-time").addEventListener("change", e => { if (!/^\d\d:\d\d$/.test(e.target.value)) return; S.backup.time = e.target.value; S.backup.alerted = ""; save("backup"); toast("Reminder time changed"); });
 $("#rm-notify").addEventListener("click", async () => { const r = await Notification.requestPermission(); renderSettings(); toast(r === "granted" ? "Desktop alerts are on" : "Your browser blocked desktop alerts. The reminder still shows on the page."); });
@@ -72,17 +70,18 @@ function reminderDue(b, now){
   if (clock >= b.time) return b.alerted === day + " day" ? "" : day + " day";
   return b.changedAt < fromISO(day).getTime() && !b.alerted.startsWith(day) ? day + " missed" : "";
 }
+/* Counts from the first unsaved change or the last reminder, and stays quiet when there's nothing new to save */
+const NAG = 45 * 6e4, nagDue = (b, now) => b.often && b.changedAt > b.lastAt && now - Math.max(b.dirtyAt, b.nagAt) >= NAG;
 async function checkReminder(){
   if (DEMO || !S.user || $("dialog[open]")) return;
-  const due = reminderDue(S.backup, new Date()); if (!due) return;
-  S.backup.alerted = due; save("backup");
-  if (DIR && await saveBackup(true)) return;
-  const title = "Time to save your work", body = due.endsWith("missed") ? "Your last changes were never backed up. One click saves everything to a small file." : "One click saves today's work to one small file.";
-  $("#alerts").innerHTML = `<div class="alert" role="alertdialog" aria-label="${title}"><b>${title}</b><p>${body}</p><div class="row"><button type="button" class="btn primary" data-save>Save backup</button><button type="button" class="btn quiet" data-later>Not now</button></div></div>`;
+  const due = reminderDue(S.backup, new Date()); if (!due && !nagDue(S.backup, Date.now())) return;
+  if (due) S.backup.alerted = due; S.backup.nagAt = Date.now(); save("backup");
+  if (due && await saveBackup(true)) return;
+  const title = "Time to save your work", body = (due.endsWith("missed") ? "Your last changes were never saved to a backup. " : "You have changes that aren't in a backup yet. ") + howSaved();
+  showCard(title, body, [["Save backup", () => saveBackup(false)], ["Not now"]]);
   say(title + ".");
   try { if (document.hidden && window.Notification?.permission === "granted"){ const n = new Notification(title, { body, icon:"icons/icon-192.png", tag:"gaby-backup" }); n.onclick = () => { focus(); n.close(); }; } } catch(_){}
 }
-$("#alerts").addEventListener("click", e => { if (e.target.closest("button")) $("#alerts").innerHTML = ""; if (e.target.closest("[data-save]")) saveBackup(false); });
 
 /* ---------- Restore: read the file, say what's in it, replace only after a second click ---------- */
 async function readBackup(file){

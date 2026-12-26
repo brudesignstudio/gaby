@@ -43,7 +43,7 @@ const STEPS = [
   { view:"tracker", say:"Once you're interviewing, keep your contacts and appointments here. Add the date to your calendar, then have your AI prepare your screening questions.", act:async () => { openApp(S.apps.find(x => x.company.startsWith("Alder")).id); spotlight($("#kit")); } },
   { view:"home", say:"Can't remember where you saw a name? Click me and type it. I'll search every job, contact and note, and you can give me commands here too.", act:async live => { await rest(900); if (!live()) return; openChat(false); $("#tour").classList.add("right"); await rest(900); if (live()) ask("Dana"); } },
   { view:"home", el:"#set-sound", say:"You can turn my voice and voice commands on or off. With commands on, just say: G.A.B.Y., what's next?", act:async () => { openSettings(); spotlight($("#set-sound")); } },
-  { view:"home", el:"#set-backup", say:"Save a backup here. It's one small file that brings everything back if this browser's memory gets wiped, and I'll remind you every day.", act:async () => { openSettings(); spotlight($("#set-backup")); } },
+  { view:"home", el:"#set-backup", say:"Save a backup here. It's one small file that brings everything back if this browser's memory gets wiped, and I'll remind you every 45 minutes and each time you apply. On a computer with Chrome or Edge, your resumes, cover letters and backups can all go in one folder.", act:async () => { openSettings(); spotlight($("#set-backup")); } },
   { view:"home", say:"That's the tour. Look around Maya's desk as long as you like, or exit the demo and sign in with your own name." }
 ];
 const AT = Object.fromEntries(STEPS.map((s, i) => [s.id, i]).filter(([id]) => id));

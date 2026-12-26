@@ -140,8 +140,8 @@ function writePDF(pages, info){
   out += `xref\n0 ${obj.length}\n0000000000 65535 f \n${at.slice(1).map(a => String(a).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${obj.length} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${x}\n%%EOF`;
   return new Blob([out], { type:"application/pdf" });   // plain ASCII throughout, so text length is byte length
 }
-function resumeFile(text, company, title){
+function resumePDF(text, company, title){
   const c = S.cv, { pages } = layoutResume(text, c);
-  const name = fileName("CV", c.name, company, title);
-  saveFile(writePDF(pages, { title:[c.name, title].filter(Boolean).join(", ") || "Resume", author:c.name }), name).then(how => { if (how) toast(savedWords(how, name), 5000); });
+  return { name:fileName("CV", c.name, company, title), blob:writePDF(pages, { title:[c.name, title].filter(Boolean).join(", ") || "Resume", author:c.name }) };
 }
+const resumeFile = (...job) => savePDF(resumePDF(...job));

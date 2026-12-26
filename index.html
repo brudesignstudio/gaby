@@ -480,13 +480,18 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
       <li>“Hey Gaby” to open the chat, then any of these</li><li>“Hey Gaby, open up the settings”</li><li>“What's next?”</li><li>“How am I doing?”</li><li>“Go to job match”</li><li>“Set role to project manager”</li><li>“Set location to Tampa”</li><li>“Build my search”</li><li>“Search LinkedIn”</li><li>“Search ZipRecruiter”</li><li>“Score this job”</li><li>“Read my scores”</li><li>“What are the gaps?”</li><li>“Download my resume”</li><li>“I applied to this”</li><li>“Mark Acme as interviewing”</li><li>“Show rejected”</li><li>“Save a backup”</li><li>“Turn off your voice”</li><li>“Stop listening”</li><li>“Start the demo”</li>
     </ul></details>
   </section>
+  <section id="set-folder"><h3>Your G.A.B.Y. folder</h3>
+    <p class="hint">One place for every resume and cover letter, plus your backups. G.A.B.Y. never deletes any of them, so clear out old backups whenever you like.</p>
+    <p class="hint" id="bk-where"></p>
+    <div class="row"><button type="button" class="btn" id="bk-dir">Set up my folder</button></div>
+  </section>
   <section id="set-backup"><h3>Save a backup</h3>
     <p class="hint">Your work lives in this browser. If its memory gets cleared, this one small file brings everything back.</p>
     <p id="bk-last"></p>
-    <div class="row"><button type="button" class="btn primary" id="bk-save">Save backup</button><button type="button" class="btn" id="bk-dir">Choose folder</button></div>
-    <p class="hint" id="bk-where"></p>
+    <div class="row"><button type="button" class="btn primary" id="bk-save">Save backup</button></div>
   </section>
-  <section><h3>Daily reminder</h3>
+  <section><h3>Reminders</h3>
+    <label class="check"><input type="checkbox" id="rm-often"> Remind me to save every 45 minutes and after each application</label>
     <div class="row"><label class="check"><input type="checkbox" id="rm-on"> Remind me to save every day at</label><label class="sr" for="rm-time">Reminder time</label><input type="time" id="rm-time"></div>
     <p class="hint">G.A.B.Y. can only remind you while it's open in a tab. If you miss one, it asks the next time you open it. For a reminder that works even when it's closed, add it to your calendar.</p>
     <div class="row"><button type="button" class="btn" id="rm-ics">Add to my calendar</button><button type="button" class="btn" id="rm-notify">Turn on desktop alerts</button></div>
@@ -526,7 +531,7 @@ const SHAPES = {
   job: { company:"", title:"", url:"", about:"", jd:"", result:null, resume:"", checks:"", reply:"", appId:"", cover:false, letter:"", letterKey:"" },
   apps: [],
   sound: { voice:true, mic:false },
-  backup: { on:true, time:"17:00", lastAt:0, changedAt:0, file:"", alerted:"" }
+  backup: { on:true, time:"17:00", lastAt:0, changedAt:0, file:"", alerted:"", often:true, dirtyAt:0, nagAt:0 }   // dirtyAt: the first change since the last backup. nagAt: the last reminder
 };
 const APP_SHAPE = { id:"", company:"", title:"", url:"", date:"", stage:"applied", log:[], scores:null, about:"", jd:"", resume:"", letter:"", notes:"", next:"", contacts:[], meets:[], prep:"" };
 const shaped = (shape, v) => {
@@ -578,7 +583,7 @@ function save(name, quiet){
   if (!quiet) HIST.mark(name);
   try {
     raw.set(name, JSON.stringify(S[name]));
-    if (DATA.includes(name)){ S.backup.changedAt = Date.now(); raw.set("backup", JSON.stringify(S.backup)); }
+    if (DATA.includes(name)){ const b = S.backup, now = Date.now(); if (b.changedAt <= b.lastAt || !b.dirtyAt) b.dirtyAt = now; b.changedAt = now; raw.set("backup", JSON.stringify(S.backup)); }
     fullWarned = false;
   } catch(_){
     if (!fullWarned) toast("This browser is out of room, so that change wasn't saved. Save a backup, then delete some old applications.", 7000);
@@ -636,10 +641,11 @@ function download(blob, name){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e5);   // an iPhone asks before it downloads, so the file has to wait
 }
-/* Saves a file where the person can find it. Returns what happened: "saved", "asked" (Safari on iPhone shows its own Download question), "shared" or "" (cancelled) */
+/* Saves a file where the person can find it. On an iPhone or iPad that's the share sheet, where Save to Files can put it in any folder.
+   Returns what happened: "saved", "asked" (an iPhone that can't share the file shows its Download question instead), "shared" or "" (cancelled) */
 async function saveFile(blob, name){
   const file = new File([blob], name, { type:blob.type });
-  if (IOS && !IOS_SAFARI && navigator.canShare?.({ files:[file] })){
+  if (IOS && navigator.canShare?.({ files:[file] })){
     try { await navigator.share({ files:[file] }); return "shared"; } catch(e){ if (e?.name === "AbortError") return ""; }
   }
   download(blob, name); return IOS ? "asked" : "saved";
@@ -927,11 +933,11 @@ function writePDF(pages, info){
   out += `xref\n0 ${obj.length}\n0000000000 65535 f \n${at.slice(1).map(a => String(a).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${obj.length} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${x}\n%%EOF`;
   return new Blob([out], { type:"application/pdf" });   // plain ASCII throughout, so text length is byte length
 }
-function resumeFile(text, company, title){
+function resumePDF(text, company, title){
   const c = S.cv, { pages } = layoutResume(text, c);
-  const name = fileName("CV", c.name, company, title);
-  saveFile(writePDF(pages, { title:[c.name, title].filter(Boolean).join(", ") || "Resume", author:c.name }), name).then(how => { if (how) toast(savedWords(how, name), 5000); });
+  return { name:fileName("CV", c.name, company, title), blob:writePDF(pages, { title:[c.name, title].filter(Boolean).join(", ") || "Resume", author:c.name }) };
 }
+const resumeFile = (...job) => savePDF(resumePDF(...job));
 /* ---------- RIG: role, industry, location in; one clean Boolean out ---------- */
 const INDUSTRIES = "Accounting,Advertising,Aerospace,Agriculture,Architecture,Automotive,Banking,Biotechnology,Commercial construction,Consulting,Consumer goods,Cybersecurity,Defense,E-commerce,Education,Energy,Engineering,Entertainment,Event planning,Fashion,Film and television,Financial services,Fitness,Food and beverage,Government,Healthcare,Hospitality,Human resources,Insurance,Interior design,Legal services,Logistics,Manufacturing,Marketing,Media,Medical devices,Mental health,Nonprofit,Oil and gas,Pharmaceutical,Private equity,Public relations,Real estate,Renewable energy,Residential construction,Restaurants,Retail,SaaS,Semiconductors,Software,Sports,Supply chain,Telecommunications,Transportation,Travel and tourism,Utilities,Veterinary,Video games,Wholesale".split(",");
 const rigPrompt = () => fill(PROMPTS.boolean, { ROLE:S.rig.role.trim(), INDUSTRY:S.rig.industry.trim() || "(open to any)", LOCATION:S.rig.location.trim() || "(open to any, so leave out the location group)" });
@@ -1122,10 +1128,10 @@ function layoutLetter(text, contact, { company, title, date }){
   let pages = at(1); if (pages.length > 1) for (const k of [.96, .92, .88]){ const p = at(k); if (p.length === 1){ pages = p; break; } }
   return { pages, missing:[...missing] };
 }
-function letterFile(text, company, title, date){
-  const name = fileName("CL", S.cv.name, company, title);
-  saveFile(writePDF(layoutLetter(text, S.cv, { company, title, date }).pages, { title:[S.cv.name, "Cover letter"].filter(Boolean).join(", "), author:S.cv.name }), name).then(how => { if (how) toast(savedWords(how, name), 5000); });
+function letterPDF(text, company, title, date){
+  return { name:fileName("CL", S.cv.name, company, title), blob:writePDF(layoutLetter(text, S.cv, { company, title, date }).pages, { title:[S.cv.name, "Cover letter"].filter(Boolean).join(", "), author:S.cv.name }) };
 }
+const letterFile = (...job) => savePDF(letterPDF(...job));
 
 /* The panel on Job Match */
 function paintCover(){
@@ -1279,7 +1285,7 @@ $("#view-match").addEventListener("click", e => {
     const same = S.apps.find(a => sameJob(a, j));
     if (same){ j.appId = same.id; save("job"); if (!same.letter && letterToSend()){ same.letter = letterToSend(); save("apps"); } renderMatch(); toast(`You already have this one from ${fmtDay(same.date)}`, 6000, { label:"Open it", fn:() => openApp(same.id) }); return; }
     const a = addApp({ company:j.company.trim(), title:j.title.trim(), url:j.url.trim(), about:j.about, jd:j.jd, resume:j.resume, letter:letterToSend(), scores:cleanScores(j.result) });
-    j.appId = a.id; save("job"); renderMatch(); toast("Added to your applications", 5000, { label:"See them all", fn:() => { location.hash = "tracker"; } });
+    j.appId = a.id; save("job"); renderMatch(); afterApplying(a);
   }
 });
 /* ---------- Clear: an X in every text box that has something in it, and one at the bottom of each page that resets all of it. Both can be undone ---------- */
@@ -1537,10 +1543,12 @@ function openApp(id){
     // An empty one opened by accident doesn't stay
     if (S.apps.includes(a) && !a.title.trim() && !a.company.trim() && !a.notes.trim() && !a.url.trim() && !a.jd.trim() && !a.contacts.length && !a.meets.length){ S.apps.splice(S.apps.indexOf(a), 1); save("apps"); HIST.forget(); }
     renderTracker(); renderMatch();
+    if (NEW_APP === a.id){ NEW_APP = ""; if (S.apps.includes(a)) afterApplying(a); }
   };
   openDialog(d);
 }
-$("#app-add").addEventListener("click", () => { openApp(addApp({}).id); $("#a-title").focus(); });
+let NEW_APP = "";   // added by hand, still being filled in
+$("#app-add").addEventListener("click", () => { openApp(NEW_APP = addApp({}).id); $("#a-title").focus(); });
 $("#app-find").addEventListener("input", e => { FIND = e.target.value; renderList(); });
 $("#app-all").addEventListener("click", () => { FILTER = ""; renderTracker(); });
 $("#dash").addEventListener("click", e => { const b = e.target.closest("[data-stage]"); if (!b) return; FILTER = FILTER === b.dataset.stage ? "" : b.dataset.stage; renderTracker(); $(`[data-stage="${b.dataset.stage}"]`).focus(); });
@@ -1743,11 +1751,10 @@ $("#chat-log").addEventListener("click", e => {
 });
 // Phones shrink the visible area when the keyboard opens, so the chat shrinks with it
 window.visualViewport?.addEventListener("resize", () => document.documentElement.style.setProperty("--seen", visualViewport.height + "px"));
-/* ---------- Settings: which AI, backups, the daily reminder, restore ----------
-   A backup is every saved thing as gzipped JSON, named like 12.25.26 Backup.gaby */
-const setDlg = $("#set"), BK_FOLDERS = "showDirectoryPicker" in window, GZIP = "CompressionStream" in window;
-const DATA = Object.keys(SHAPES).filter(k => !["backup", "sound", "look"].includes(k));   // the reminder, voice, mic and how she looks belong to this computer, not the backup
-const bkName = (d = new Date()) => `${d.getMonth() + 1}.${d.getDate()}.${String(d.getFullYear()).slice(-2)} Backup.gaby`;
+/* ---------- The G.A.B.Y. folder: resumes, cover letters and backups, all in one place ----------
+   Chrome and Edge on a computer can write straight into a folder once the person picks it. No other browser can, iPhone and iPad included:
+   there, the share sheet's Save to Files does it. */
+const BK_FOLDERS = "showDirectoryPicker" in window, FOLDER = "G.A.B.Y. Job Search";   // Windows and Chrome refuse a name that ends in a period
 /* The chosen folder is kept in IndexedDB, the only place a browser can remember it */
 async function folderKV(v){
   try {
@@ -1756,36 +1763,91 @@ async function folderKV(v){
   } catch(_){ return null; }
 }
 let DIR = null; if (BK_FOLDERS) folderKV().then(h => { DIR = h || null; renderSettings(); });
+/* ask: the browser may only show its permission question right after a click. The demo never touches the real folder. */
+async function canWrite(ask){
+  if (!DIR || DEMO) return false;
+  try { let p = await DIR.queryPermission({ mode:"readwrite" }); if (p !== "granted" && ask) p = await DIR.requestPermission({ mode:"readwrite" }); return p === "granted"; } catch(_){ return false; }
+}
+async function writeFile(name, blob){
+  const h = await DIR.getFileHandle(name, { create:true }), w = await h.createWritable(); await w.write(blob); await w.close();
+  if ((await h.getFile()).size !== blob.size) throw new Error("Not fully written");
+}
+/* A different file with the same name is never written over: the new one becomes "… (2).pdf". Returns the name it's under, or "" if it couldn't be saved. */
+async function putPDF(blob, name){
+  const plain = async b => (await b.text()).replace(/\/CreationDate \(D:\d+\)/, ""), text = await plain(blob);
+  try {
+    for (let n = 1; n < 100; n++){
+      const as = n > 1 ? name.replace(/\.pdf$/, ` (${n}).pdf`) : name; let there = null;
+      try { there = await (await DIR.getFileHandle(as)).getFile(); } catch(e){ if (e.name !== "NotFoundError") throw e; }
+      if (there && await plain(there) === text) return as;
+      if (!there){ await writeFile(as, blob); return as; }
+    }
+  } catch(_){} return "";
+}
+const offerFolder = () => BK_FOLDERS && !DIR && !DEMO ? { label:"Set up my folder", fn:chooseFolder } : null;
+async function savePDF({ blob, name }){
+  const as = await canWrite(true) && await putPDF(blob, name);
+  if (as){ toast(`“${as}” is in your ${DIR.name} folder`, 5000); return; }
+  const how = await saveFile(blob, name); if (how) toast(savedWords(how, name), offerFolder() ? 8000 : 5000, offerFolder());
+}
+/* Puts an application's resume and cover letter in the folder. Returns how many are there. */
+async function fileDocs(a, ask){
+  const docs = [parseTailored(a.resume).sections.length && resumePDF(a.resume, a.company, a.title), a.letter.trim() && letterPDF(a.letter, a.company, a.title, a.date)].filter(Boolean); let n = 0;
+  if (docs.length && await canWrite(ask)) for (const d of docs) if (await putPDF(d.blob, d.name)) n++;
+  return n;
+}
 
-async function backupBlob(){
-  const json = JSON.stringify({ app:"G.A.B.Y.", kind:"backup", v:1, saved:new Date().toISOString(), data:Object.fromEntries(DATA.map(k => [k, S[k]])) });
+/* Every backup is kept. A second one on the same day becomes "122626-backup (2).gaby". Only the person deletes them. Returns the name it's under, or "". */
+async function putBackup(blob, name){
+  try {
+    for (let n = 1; n < 1000; n++){
+      const as = n > 1 ? name.replace(/\.gaby$/, ` (${n}).gaby`) : name;
+      try { await DIR.getFileHandle(as); } catch(e){ if (e.name !== "NotFoundError") throw e; await writeFile(as, blob); return as; }
+    }
+  } catch(_){} return "";
+}
+async function chooseFolder(){
+  if (DEMO){ toast("Folders can only be chosen outside the demo."); return; }
+  try {
+    let d = await showDirectoryPicker({ id:"gaby-backups", mode:"readwrite", startIn:"documents" }), used = false, ours = /^g\.?a\.?b\.?y\b/i.test(d.name);
+    for await (const n of d.keys()){ if (n.endsWith(".gaby")) ours = true; if (!n.startsWith(".")) used = true; }
+    if (used && !ours) d = await d.getDirectoryHandle(FOLDER, { create:true });   // a folder with other things in it gets one of its own inside
+    DIR = d; await folderKV(d); renderSettings();
+    let n = 0; for (const a of S.apps) n += await fileDocs(a, true);
+    toast(`Your resumes, cover letters and backups will go in “${d.name}”${n ? `. ${plural(n, "file")} from your applications ${n === 1 ? "is" : "are"} there now` : ""}`, 7000);
+  } catch(e){ if (e?.name !== "AbortError") toast("The browser wouldn't open that folder. Try another one."); }
+}
+$("#bk-dir").addEventListener("click", chooseFolder);
+/* ---------- Settings: which AI, backups, the daily reminder, restore ----------
+   A backup is every saved thing as gzipped JSON, named like 122526-backup.gaby. Backups are never replaced or deleted. */
+const setDlg = $("#set"), GZIP = "CompressionStream" in window;
+const DATA = Object.keys(SHAPES).filter(k => !["backup", "sound", "look"].includes(k));   // the reminder, voice, mic and how she looks belong to this computer, not the backup
+const bkName = (d = new Date()) => [d.getMonth() + 1, d.getDate(), d.getFullYear() % 100].map(n => String(n).padStart(2, "0")).join("") + "-backup.gaby";
+
+async function backupBlob(at = Date.now()){
+  const json = JSON.stringify({ app:"G.A.B.Y.", kind:"backup", v:1, saved:new Date(at).toISOString(), data:Object.fromEntries(DATA.map(k => [k, S[k]])) });
   if (!GZIP) return new Blob([json], { type:"application/json" });
   return new Blob([await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()], { type:"application/octet-stream" });   // called gzip, Safari may unpack or rename it
 }
-async function writeFolder(blob, name, ask){
-  if (!DIR) return false;
-  try {
-    let p = await DIR.queryPermission({ mode:"readwrite" }); if (p !== "granted" && ask) p = await DIR.requestPermission({ mode:"readwrite" });
-    if (p !== "granted") return false;
-    const w = await (await DIR.getFileHandle(name, { create:true })).createWritable(); await w.write(blob); await w.close(); return true;
-  } catch(_){ return false; }
-}
-/* auto: the daily check saving on its own, with no click to ask the browser for the folder */
+/* auto: the daily check saving on its own, with no click to ask the browser for the folder. */
 async function saveBackup(auto){
   if (DEMO){ toast("This is the demo, so there's nothing to save. In the real G.A.B.Y., this makes your backup file."); return false; }
-  const at = Date.now(), name = bkName(), blob = await backupBlob(); let where = "", how = "";
-  if (await writeFolder(blob, name, !auto)) where = `the ${DIR.name} folder`; else if (auto) return false; else { how = await saveFile(blob, name); if (!how) return false; }
+  const at = Date.now(), blob = await backupBlob(at), inFolder = await canWrite(!auto) && await putBackup(blob, bkName()), name = inFolder || bkName(); let how = "";
+  if (!inFolder){ if (auto) return false; how = await saveFile(blob, name); if (!how) return false; }
   S.backup.lastAt = at; S.backup.file = name; save("backup"); renderSettings();
-  toast(`${how ? savedWords(how, name) : `Saved “${name}” to ${where}`} (${Math.max(1, Math.round(blob.size / 1024))} KB)`, how === "asked" ? 8000 : 5000); return true;
+  toast(`${how ? savedWords(how, name) : `Saved “${name}” to your ${DIR.name} folder`} (${Math.max(1, Math.round(blob.size / 1024))} KB)`, how ? 8000 : 5000, how && offerFolder()); return true;
 }
 const fmtWhen = t => new Date(t).toLocaleString("en-US", { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
 function renderSettings(){
   const b = S.backup;
   $("#set-llm").innerHTML = Object.entries(LLMS).map(([id, x]) => `<label><input type="radio" name="llm" value="${id}"${llm() === x ? " checked" : ""}><b>${x.name}</b><small>${x.by}</small></label>`).join("");
   $("#bk-last").textContent = b.lastAt ? `Last saved ${fmtWhen(b.lastAt)}${b.changedAt > b.lastAt ? ". You've made changes since." : ". Everything is backed up."}` : "You haven't saved one yet.";
-  $("#bk-dir").hidden = !BK_FOLDERS; $("#bk-dir").textContent = DIR ? "Change folder" : "Choose folder";
-  $("#bk-where").textContent = DIR ? `Saves to “${DIR.name}”. While G.A.B.Y. is open, it can save there by itself at reminder time.` : IOS ? HOME_APP ? "Tap Save to Files, then pick Downloads." : "Saves to Downloads in your Files app. Safari can erase a site's data if you don't open it for about a week, so save often." : BK_FOLDERS ? "Saves to your downloads. Choose a folder and G.A.B.Y. can save there by itself." : "Saves to your downloads.";
-  $("#rm-on").checked = b.on; $("#rm-time").value = b.time; $("#set-name").value = S.user; $("#set-demo-row").hidden = DEMO; paintSound();
+  $("#bk-dir").hidden = !BK_FOLDERS; $("#bk-dir").textContent = DIR ? "Change folder" : "Set up my folder";
+  $("#bk-where").textContent = DIR ? `Everything goes in “${DIR.name}”. Your browser may ask you to allow it again after you reopen G.A.B.Y.`
+    : BK_FOLDERS ? `Pick a place, like a new folder inside Documents. If it already has other files in it, G.A.B.Y. makes a “${FOLDER}” folder inside.`
+    : IOS ? "When you save, tap Save to Files. The first time, make a new folder called G.A.B.Y. and save there. After that, pick the same folder each time. If Files says a file is already there, tap Keep Both."
+    : "This browser can't save straight into a folder, so files go to your downloads. G.A.B.Y. can use a folder in Chrome or Edge.";
+  $("#rm-on").checked = b.on; $("#rm-often").checked = b.often; $("#rm-time").value = b.time; $("#set-name").value = S.user; $("#set-demo-row").hidden = DEMO; paintSound();
   const N = window.Notification; $("#rm-notify").hidden = IOS || !N || N.permission !== "default";
 }
 function openSettings(){ $("#bk-found").innerHTML = ""; renderSettings(); openDialog(setDlg); }
@@ -1795,14 +1857,25 @@ $("#open-set").addEventListener("click", openSettings);
 function setLook(look){ S.look = look; save("look"); MIND.kick(); }
 $("#set-llm").addEventListener("change", e => { S.llm = e.target.value; save("llm"); applyLLM(); renderMatch(); toast(`Prompts now open in ${llm().name}`); });
 $("#bk-save").addEventListener("click", () => saveBackup(false));
-$("#bk-dir").addEventListener("click", async () => {
-  if (DEMO){ toast("Folders can only be chosen outside the demo."); return; }
-  try { DIR = await showDirectoryPicker({ id:"gaby-backups", mode:"readwrite", startIn:"documents" }); await folderKV(DIR); renderSettings(); toast(`Backups will go in “${DIR.name}”`); }
-  catch(e){ if (e?.name !== "AbortError") toast("The browser wouldn't open that folder. Try another one."); }
-});
 $("#set-name").addEventListener("change", e => { const n = e.target.value.trim(); if (isDemoName(n) && !DEMO) return startDemo(); S.user = n; save("user"); renderHome(); });
 
-/* ---------- Daily reminder ---------- */
+/* ---------- Reminders: every 45 minutes, after each application, and once a day ---------- */
+/* buttons: [label, what it does], the main one first. An open dialog covers everything outside it, so the card goes inside. */
+function showCard(title, body, buttons){
+  const box = $("#alerts"); $("#toast").classList.remove("show"); ($("dialog[open]") || document.body).append(box);
+  box.innerHTML = `<div class="alert" role="alertdialog" aria-label="${esc(title)}"><b>${esc(title)}</b><p>${esc(body)}</p><div class="row">${buttons.map(([label], i) => `<button type="button" class="btn ${i === 0 ? "primary" : i === buttons.length - 1 ? "quiet" : ""}">${esc(label)}</button>`).join("")}</div></div>`;
+  $$("button", box).forEach((b, i) => { b.onclick = () => { box.innerHTML = ""; buttons[i][1]?.(); }; });
+}
+const howSaved = () => DIR ? "One click saves a new backup to your folder." : IOS ? "Put it in your G.A.B.Y. folder." : "One click saves everything to one small file.";
+/* A new application: its resume and cover letter go in the folder, then the reminder to back up */
+async function afterApplying(a){
+  const see = () => { location.hash = "tracker"; };
+  if (DEMO || !S.backup.often){ toast("Added to your applications", 5000, { label:"See them all", fn:see }); if (!DEMO) await fileDocs(a, true); return; }
+  const n = await fileDocs(a, true);
+  S.backup.nagAt = Date.now(); save("backup");
+  showCard("Added to your applications", `${n ? `${n > 1 ? "Your resume and cover letter are" : "The file you sent is"} in your ${DIR.name} folder. ` : ""}Now save your backup. ${howSaved()}`, [["Save backup", () => saveBackup(false)], ["See them all", see], ["Not now"]]);
+}
+$("#rm-often").addEventListener("change", e => { S.backup.often = e.target.checked; save("backup"); toast(S.backup.often ? "45-minute reminder on" : "45-minute reminder off"); });
 $("#rm-on").addEventListener("change", e => { S.backup.on = e.target.checked; save("backup"); toast(S.backup.on ? "Daily reminder on" : "Daily reminder off"); });
 $("#rm-time").addEventListener("change", e => { if (!/^\d\d:\d\d$/.test(e.target.value)) return; S.backup.time = e.target.value; S.backup.alerted = ""; save("backup"); toast("Reminder time changed"); });
 $("#rm-notify").addEventListener("click", async () => { const r = await Notification.requestPermission(); renderSettings(); toast(r === "granted" ? "Desktop alerts are on" : "Your browser blocked desktop alerts. The reminder still shows on the page."); });
@@ -1817,17 +1890,18 @@ function reminderDue(b, now){
   if (clock >= b.time) return b.alerted === day + " day" ? "" : day + " day";
   return b.changedAt < fromISO(day).getTime() && !b.alerted.startsWith(day) ? day + " missed" : "";
 }
+/* Counts from the first unsaved change or the last reminder, and stays quiet when there's nothing new to save */
+const NAG = 45 * 6e4, nagDue = (b, now) => b.often && b.changedAt > b.lastAt && now - Math.max(b.dirtyAt, b.nagAt) >= NAG;
 async function checkReminder(){
   if (DEMO || !S.user || $("dialog[open]")) return;
-  const due = reminderDue(S.backup, new Date()); if (!due) return;
-  S.backup.alerted = due; save("backup");
-  if (DIR && await saveBackup(true)) return;
-  const title = "Time to save your work", body = due.endsWith("missed") ? "Your last changes were never backed up. One click saves everything to a small file." : "One click saves today's work to one small file.";
-  $("#alerts").innerHTML = `<div class="alert" role="alertdialog" aria-label="${title}"><b>${title}</b><p>${body}</p><div class="row"><button type="button" class="btn primary" data-save>Save backup</button><button type="button" class="btn quiet" data-later>Not now</button></div></div>`;
+  const due = reminderDue(S.backup, new Date()); if (!due && !nagDue(S.backup, Date.now())) return;
+  if (due) S.backup.alerted = due; S.backup.nagAt = Date.now(); save("backup");
+  if (due && await saveBackup(true)) return;
+  const title = "Time to save your work", body = (due.endsWith("missed") ? "Your last changes were never saved to a backup. " : "You have changes that aren't in a backup yet. ") + howSaved();
+  showCard(title, body, [["Save backup", () => saveBackup(false)], ["Not now"]]);
   say(title + ".");
   try { if (document.hidden && window.Notification?.permission === "granted"){ const n = new Notification(title, { body, icon:"icons/icon-192.png", tag:"gaby-backup" }); n.onclick = () => { focus(); n.close(); }; } } catch(_){}
 }
-$("#alerts").addEventListener("click", e => { if (e.target.closest("button")) $("#alerts").innerHTML = ""; if (e.target.closest("[data-save]")) saveBackup(false); });
 
 /* ---------- Restore: read the file, say what's in it, replace only after a second click ---------- */
 async function readBackup(file){
@@ -2337,7 +2411,7 @@ const STEPS = [
   { view:"tracker", say:"Once you're interviewing, keep your contacts and appointments here. Add the date to your calendar, then have your AI prepare your screening questions.", act:async () => { openApp(S.apps.find(x => x.company.startsWith("Alder")).id); spotlight($("#kit")); } },
   { view:"home", say:"Can't remember where you saw a name? Click me and type it. I'll search every job, contact and note, and you can give me commands here too.", act:async live => { await rest(900); if (!live()) return; openChat(false); $("#tour").classList.add("right"); await rest(900); if (live()) ask("Dana"); } },
   { view:"home", el:"#set-sound", say:"You can turn my voice and voice commands on or off. With commands on, just say: G.A.B.Y., what's next?", act:async () => { openSettings(); spotlight($("#set-sound")); } },
-  { view:"home", el:"#set-backup", say:"Save a backup here. It's one small file that brings everything back if this browser's memory gets wiped, and I'll remind you every day.", act:async () => { openSettings(); spotlight($("#set-backup")); } },
+  { view:"home", el:"#set-backup", say:"Save a backup here. It's one small file that brings everything back if this browser's memory gets wiped, and I'll remind you every 45 minutes and each time you apply. On a computer with Chrome or Edge, your resumes, cover letters and backups can all go in one folder.", act:async () => { openSettings(); spotlight($("#set-backup")); } },
   { view:"home", say:"That's the tour. Look around Maya's desk as long as you like, or exit the demo and sign in with your own name." }
 ];
 const AT = Object.fromEntries(STEPS.map((s, i) => [s.id, i]).filter(([id]) => id));
@@ -2428,7 +2502,7 @@ renderAll(); paintSound(); listen(); greet();
 // Fonts can change her height as they load, so line the section up again unless they've already scrolled
 { const at = scrollY; document.fonts?.ready.then(() => { if (scrollY === at && pageNow() !== "home") toSection(pageNow()); }); }
 if (!DEMO){ setInterval(checkReminder, 30000); setTimeout(checkReminder, 1500); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkReminder(); }); }
-if (DEMO) window.GABY_TEST = { S, HIST, VOICE, CHAT, closeChat, say, searchDesk, ask, calEvent, googleUrl, outlookUrl, icsText, interviewPrompt, cleanMeet, clearPage, openApp, parseCommand, hear, STEPS, isDemoName, cleanBoolean, splitLocation, parseReply, scrub, guessContact, guessAuth, readDocx, readResume, readBackup, backupBlob, layoutResume, writePDF, fileName, coverPrompt, readLetter, parseLetter, layoutLetter, textWidth, boardUrls, llmUrl, LLMS, cleanResult, scoreWords, reminderDue, normalize, scorePrompt, tailorPrompt, rigPrompt, isOwnPrompt, safeUrl, DEMO_RESUME };
+if (DEMO) window.GABY_TEST = { S, HIST, VOICE, CHAT, closeChat, say, searchDesk, ask, calEvent, googleUrl, outlookUrl, icsText, interviewPrompt, cleanMeet, clearPage, openApp, parseCommand, hear, STEPS, isDemoName, cleanBoolean, splitLocation, parseReply, scrub, guessContact, guessAuth, readDocx, readResume, readBackup, backupBlob, layoutResume, writePDF, fileName, coverPrompt, readLetter, parseLetter, layoutLetter, textWidth, boardUrls, llmUrl, LLMS, cleanResult, scoreWords, reminderDue, nagDue, bkName, normalize, scorePrompt, tailorPrompt, rigPrompt, isOwnPrompt, safeUrl, DEMO_RESUME };
 })();
 </script>
 </body>
