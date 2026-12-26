@@ -1,0 +1,22 @@
+Write a Boolean search string I can paste into LinkedIn Jobs or any job board to find open jobs that match what I'm looking for.
+
+What I'm looking for
+Role: {{ROLE}}
+Industry: {{INDUSTRY}}
+Location: {{LOCATION}}
+
+Think it through first, but don't show this work:
+- List the different titles employers really use when they post this job, including the common abbreviations and the seniority words that match mine.
+- Work out the niche inside the industry, and the words that show up in job posts from employers in that niche.
+- For the location, include the city, nearby cities and the state. If it's remote, use the words job posts use for remote.
+
+Format rules, no exceptions:
+- One single line.
+- Quotation marks around every phrase and every single term, inside the parentheses.
+- Parentheses around every group of OR terms.
+- AND and OR are always in ALL CAPS.
+- Three groups joined by AND, in this order: job titles, industry terms, locations.
+- No more than 6 terms in a group, so the job board accepts the string.
+- It should look like this: ("Term One" OR "Term Two") AND ("Term Three" OR "Term Four") AND ("Term Five" OR "Term Six")
+
+Reply with only the Boolean string, inside one plain code block. No explanation.

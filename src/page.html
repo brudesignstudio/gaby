@@ -1,0 +1,174 @@
+<canvas id="stars" aria-hidden="true"></canvas>
+<header class="top" id="top">
+  <a class="brand" href="#home" aria-label="G.A.B.Y., Get A Better Yield. Home"><img src="icons/logo.png?v=4" width="44" height="44" alt=""><span class="brand-words"><b>G.A.B.Y.</b><small><i>G</i>et <i>A</i> <i>B</i>etter <i>Y</i>ield</small></span></a>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#rig">RIG</a><a href="#resume">My Resume</a><a href="#match">Job Match</a><a href="#tracker">Applications</a>
+  </nav>
+  <div class="top-end"><button type="button" class="pill" id="mic-pill" aria-label="Voice commands are on. Turn them off" hidden>Listening</button><button type="button" class="pill plain" id="demo-exit" hidden>Exit demo</button>
+  <button type="button" class="btn quiet gear" id="open-set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><span>Settings</span></button></div>
+</header>
+
+<main>
+<section id="view-home" class="view home" hidden>
+  <div class="home-words">
+    <h1 id="hi" aria-live="polite"></h1>
+    <p class="acro" id="acro" hidden><b>G</b>et <b>A</b> <b>B</b>etter <b>Y</b>ield</p>
+    <p id="hi-sub" class="lede"></p>
+    <form id="name-form" hidden>
+      <label for="name-in">What should I call you?</label>
+      <div class="row"><input id="name-in" type="text" autocomplete="given-name" maxlength="40"><button class="btn primary">Start</button></div>
+      <p class="hint">Everything you type stays in this browser. Type Demo to take a tour, or <button type="button" class="link" id="home-restore">restore a backup</button>.</p>
+    </form>
+    <div id="home-next" hidden></div>
+  </div>
+  <div class="orbit" id="orbit">
+    <canvas id="mind" aria-hidden="true"></canvas>
+    <button type="button" id="ask" aria-label="Ask G.A.B.Y. Opens the chat"><span>Ask G.A.B.Y.</span></button>
+    <nav class="floats" aria-label="Sections">
+      <a href="#rig"><b>RIG</b><small>Find the jobs</small></a>
+      <a href="#resume"><b>My Resume</b><small>What you bring</small></a>
+      <a href="#match"><b>Job Match</b><small>Is it worth applying?</small></a>
+      <a href="#tracker"><b>Applications</b><small>Where they stand</small></a>
+    </nav>
+  </div>
+</section>
+
+<section id="view-rig" class="view" hidden>
+  <div class="head"><h1>Find the jobs</h1><p>Tell G.A.B.Y. the role, industry and location. Your AI turns them into a Boolean search you can use on LinkedIn, Indeed, ZipRecruiter or any job board.</p></div>
+  <div class="cols">
+    <form class="panel" id="rig-form" autocomplete="off">
+      <h2>What you're looking for</h2>
+      <div class="field"><label for="r-role"><i>R</i>ole</label><input id="r-role" type="text" placeholder="Project Manager"></div>
+      <div class="field"><label for="r-ind"><i>I</i>ndustry</label><input id="r-ind" type="text" list="industries" placeholder="Commercial construction"><datalist id="industries"></datalist></div>
+      <div class="field"><label for="r-geo">Location <small>(the G in RIG, for geography)</small></label><input id="r-geo" type="text" placeholder="Tampa, FL, or Remote"></div>
+      <div class="row"><a class="btn primary" id="rig-open" target="_blank" rel="noopener" href="#">Build it in <span data-llm></span></a><button type="button" class="btn quiet" id="rig-copy">Copy prompt only</button></div>
+    </form>
+    <div class="panel">
+      <h2>Your Boolean search</h2>
+      <div class="field"><label for="r-answer">Paste what <span data-llm></span> wrote</label>
+        <textarea id="r-answer" rows="4" placeholder="Copy the answer, then paste it here"></textarea></div>
+      <p class="hint">It stays here so you can edit it. Your search below updates as you type.</p>
+      <div class="row"><button type="button" class="btn" id="rig-paste">Paste from clipboard</button></div>
+      <p class="status" id="r-status" role="status"></p>
+      <div id="r-out" hidden>
+        <p class="boolean" id="r-bool" tabindex="0" aria-label="Your Boolean search"></p>
+        <div class="row"><button type="button" class="btn primary" id="rig-copy-bool">Copy search</button><a class="btn" id="go-linkedin" target="_blank" rel="noopener">Search LinkedIn</a><a class="btn" id="go-indeed" target="_blank" rel="noopener">Search Indeed</a><a class="btn" id="go-ziprecruiter" target="_blank" rel="noopener">Search ZipRecruiter</a></div>
+        <p class="hint" id="board-hint"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="view-resume" class="view" hidden>
+  <div class="head"><h1>Your experience</h1><p>Upload it once. Every score and every tailored resume is built from what's on this page.</p></div>
+  <div class="cols wide-left">
+    <div class="panel">
+      <h2>Resume</h2>
+      <label class="drop" id="cv-drop"><input type="file" id="cv-file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" class="sr"><b>Upload your resume</b><span>PDF or Word (.docx). G.A.B.Y. reads all the text in it.</span></label>
+      <p class="status" id="cv-status" role="status"></p>
+      <details id="cv-read"><summary>See or edit what G.A.B.Y. read <small id="cv-count"></small></summary><div class="field"><textarea id="cv-text" rows="16" aria-label="Your resume's text" placeholder="Your resume's text shows up here. You can also paste it in."></textarea></div></details>
+      <h2>Everything else that's relevant</h2>
+      <label class="drop" id="ex-drop"><input type="file" id="ex-file" multiple accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" class="sr"><b>Upload other documents</b><span>Older resumes, project lists, certifications. PDF or Word.</span></label>
+      <p class="status" id="ex-status" role="status"></p>
+      <div class="field"><label for="cv-extra">Or type it in</label><textarea id="cv-extra" rows="7" placeholder="Projects, numbers, tools, certifications, volunteer work, anything that didn't fit on the resume"></textarea><p class="hint">Tailored resumes can only use facts from your resume and this section, so more detail here means better resumes.</p></div>
+    </div>
+    <form class="panel" id="contact" autocomplete="on">
+      <h2>Top of the page</h2>
+      <p class="hint">This goes at the top of your PDFs. Your AI only gets your work authorization, because jobs often require it.</p>
+      <div class="field"><label for="c-name">Full name</label><input id="c-name" type="text" autocomplete="name"></div>
+      <div class="field"><label for="c-email">Email</label><input id="c-email" type="email" autocomplete="email"></div>
+      <div class="field"><label for="c-phone">Phone</label><input id="c-phone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="c-city">City and state</label><input id="c-city" type="text"></div>
+      <div class="field"><label for="c-link">LinkedIn or website</label><input id="c-link" type="text"></div>
+      <div class="field"><label for="c-auth">Work authorization</label><select id="c-auth"></select><input id="c-auth-other" type="text" maxlength="60" aria-label="Your work authorization, in your words" placeholder="Type how it should read" hidden></div>
+    </form>
+  </div>
+</section>
+
+<section id="view-match" class="view" hidden>
+  <div class="head"><h1>Is it worth applying?</h1><p>Paste a job. Your AI does all the scoring. An average of 80% or more gets you a resume written for it.</p></div>
+  <div class="cols">
+    <form class="panel" id="job-form" autocomplete="off">
+      <div class="panel-h"><h2>The job</h2><button type="button" class="btn quiet" id="job-clear">Start a new job</button></div>
+      <div class="two"><div class="field"><label for="j-company">Company</label><input id="j-company" type="text"></div><div class="field"><label for="j-title">Job title</label><input id="j-title" type="text"></div></div>
+      <div class="field"><label for="j-url">Link to the posting <small>(optional)</small></label><input id="j-url" type="url" placeholder="https://"></div>
+      <div class="field"><label for="j-about">About the company</label><textarea id="j-about" rows="5" placeholder="Paste the About section from LinkedIn or their website"></textarea></div>
+      <div class="field"><label for="j-jd">Job description</label><textarea id="j-jd" rows="12" placeholder="Paste the whole description"></textarea></div>
+      <div class="row"><label class="check"><input type="checkbox" id="j-cover"> This job needs a cover letter</label><button type="button" class="link" id="cover-go" hidden>Go to the letter</button></div>
+      <div class="row"><a class="btn primary" id="job-open" target="_blank" rel="noopener" href="#">Score it in <span data-llm></span></a><button type="button" class="btn quiet" id="job-copy">Copy prompt only</button></div>
+    </form>
+    <div class="stack">
+      <div class="panel">
+        <h2>Your scores</h2>
+        <div class="field"><label for="j-reply">Paste <span data-llm></span>'s whole answer</label><textarea id="j-reply" rows="3" placeholder="Copy the answer, then paste it here"></textarea></div>
+        <p class="hint">It stays here so you can read it over and edit it. Your scores and resume update as you type.</p>
+        <div class="row"><button type="button" class="btn" id="job-paste">Paste from clipboard</button></div>
+        <p class="status" id="j-status" role="status"></p>
+        <div id="j-result" hidden></div>
+      </div>
+      <div class="panel" id="tailor" hidden></div>
+      <div class="panel" id="cover" hidden>
+        <div class="panel-h"><h2>Your cover letter</h2><button type="button" class="btn primary" id="cl-pdf" hidden>Download PDF</button></div>
+        <p id="cl-lead"></p>
+        <div class="row"><a class="btn primary" id="cl-open" target="_blank" rel="noopener" href="#">Write it in <span data-llm></span></a><button type="button" class="btn quiet" id="cl-copy">Copy prompt only</button></div>
+        <p class="hint"><span data-llm></span> may ask you a few questions first. Answer them there, then copy the finished letter.</p>
+        <div class="field"><label for="j-letter">Paste the finished letter</label><textarea id="j-letter" rows="3" spellcheck="true" placeholder="Copy the letter, then paste it here"></textarea></div>
+        <p class="hint">Edit it here and the PDF updates as you type. The date, your name and your contact details are added for you.</p>
+        <div class="row"><button type="button" class="btn" id="cl-paste">Paste from clipboard</button></div>
+        <p class="status" id="cl-status" role="status"></p>
+        <div id="cl-out"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="view-tracker" class="view" hidden>
+  <div class="head"><h1>Your applications</h1><button type="button" class="btn primary" id="app-add">Add an application</button></div>
+  <div class="panel dash" id="dash"></div>
+  <div class="finder"><label class="sr" for="app-find">Search applications</label><input id="app-find" type="search" placeholder="Search company or title"><button type="button" class="btn quiet" id="app-all" hidden>Show every stage</button></div>
+  <div id="app-list"></div>
+</section>
+</main>
+
+<section id="chat" role="dialog" aria-label="Chat with G.A.B.Y." hidden>
+  <div class="chat-h"><b>Ask G.A.B.Y.</b><button type="button" class="btn quiet" id="chat-x">Close</button></div>
+  <ul id="chat-log" aria-live="polite"></ul>
+  <form id="chat-form" autocomplete="off"><label class="sr" for="chat-in">Message G.A.B.Y.</label><input id="chat-in" type="text" enterkeyhint="send" placeholder="A name, a job or a command"><button class="btn primary">Send</button></form>
+</section>
+
+<dialog id="rec" aria-labelledby="rec-h"></dialog>
+
+<dialog id="set" aria-labelledby="set-h">
+  <div class="panel-h"><h2 id="set-h">Settings</h2><button type="button" class="btn quiet" data-close>Close</button></div>
+  <section><h3>Your AI</h3><p class="hint">Every action button opens this one.</p><div class="picks" id="set-llm" role="radiogroup" aria-label="Your AI"></div></section>
+  <section id="set-sound"><h3>Voice</h3>
+    <label class="check"><input type="checkbox" id="snd-voice"> G.A.B.Y. talks out loud</label>
+    <label class="check"><input type="checkbox" id="snd-mic"> Voice commands</label>
+    <p class="hint" id="snd-mic-note"></p>
+    <div class="row"><button type="button" class="btn" id="snd-test">Hear G.A.B.Y.</button></div>
+    <details id="say-list"><summary>What you can say</summary><ul class="says">
+      <li>“G.A.B.Y., what's next?”</li><li>“How am I doing?”</li><li>“Go to job match”</li><li>“Set role to project manager”</li><li>“Set location to Tampa”</li><li>“Build my search”</li><li>“Search LinkedIn”</li><li>“Search ZipRecruiter”</li><li>“Score this job”</li><li>“Read my scores”</li><li>“What are the gaps?”</li><li>“Download my resume”</li><li>“I applied to this”</li><li>“Mark Acme as interviewing”</li><li>“Show rejected”</li><li>“Save a backup”</li><li>“Turn off your voice”</li><li>“Stop listening”</li><li>“Start the demo”</li>
+    </ul></details>
+  </section>
+  <section id="set-backup"><h3>Save a backup</h3>
+    <p class="hint">Your work lives in this browser. If its memory gets cleared, this one small file brings everything back.</p>
+    <p id="bk-last"></p>
+    <div class="row"><button type="button" class="btn primary" id="bk-save">Save backup</button><button type="button" class="btn" id="bk-dir">Choose folder</button></div>
+    <p class="hint" id="bk-where"></p>
+  </section>
+  <section><h3>Daily reminder</h3>
+    <div class="row"><label class="check"><input type="checkbox" id="rm-on"> Remind me to save every day at</label><label class="sr" for="rm-time">Reminder time</label><input type="time" id="rm-time"></div>
+    <p class="hint">G.A.B.Y. can only remind you while it's open in a tab. If you miss one, it asks the next time you open it. For a reminder that works even when it's closed, add it to your calendar.</p>
+    <div class="row"><button type="button" class="btn" id="rm-ics">Add to my calendar</button><button type="button" class="btn" id="rm-notify">Turn on desktop alerts</button></div>
+  </section>
+  <section><h3>Restore from a backup</h3>
+    <label class="drop" id="bk-drop"><input type="file" id="bk-file" accept=".gaby,application/gzip,application/json" class="sr"><b>Choose a backup file</b><span>or drop it here. It ends in .gaby</span></label>
+    <div id="bk-found" role="status"></div>
+  </section>
+  <section id="set-demo-row"><h3>Demo</h3><p class="hint">A short tour on a made-up person's desk. Your own work stays as it is.</p><div class="row"><button type="button" class="btn" id="set-demo">Watch the demo</button></div></section>
+  <section><h3>Your name</h3><div class="row"><label class="sr" for="set-name">What G.A.B.Y. calls you</label><input id="set-name" type="text" maxlength="40"></div></section>
+</dialog>
+<aside id="tour" aria-label="Demo tour" hidden><p class="tour-top"><b>Demo</b><span id="tour-n"></span></p><p id="tour-say" aria-live="polite"></p>
+  <div class="row"><button type="button" class="btn primary" id="tour-next">Next</button><button type="button" class="btn" id="tour-pause">Pause</button><button type="button" class="btn quiet" id="tour-back">Back</button><button type="button" class="btn quiet" id="tour-exit">Exit demo</button></div></aside>
+<div id="alerts"></div>
+<div id="toast" role="status"></div>

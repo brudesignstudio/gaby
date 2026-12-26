@@ -1,0 +1,51 @@
+# G.A.B.Y.
+**Get A Better Yield**, pronounced "Gabby". P.I.P.E.R.'s sibling, built for the person looking for the job.
+
+Open `index.html` to use it. Sign in with the name **Demo** (or press Watch the demo in Settings) for a guided tour on a made-up person's desk. Nothing in the demo is saved, and it never touches the real data. `?demo` in the address opens the same desk without the tour.
+
+## How it works
+Click G.A.B.Y. to open the chat. Type a person, company or keyword to search every record, or a command. It runs in the browser; no AI is involved.
+
+G.A.B.Y. tops every page, with the four sections floating around her. Picking one opens it below, and scrolling to the top brings her back.
+
+1. **RIG**: role, industry and location go to your AI, which returns a Boolean search. G.A.B.Y. puts it in the house format (quotes around every phrase, parentheses around every group, AND and OR in caps) and opens it on LinkedIn or Indeed. ZipRecruiter gets the job title and location in plain words.
+2. **My Resume**: upload the original resume (PDF or Word) and any other documents worth knowing about. G.A.B.Y. reads all the text in them.
+3. **Job Match**: company About plus job description. The AI answers with a fit, niche and hard requirements score. If the three **average** 80% or more, it also writes a tailored resume, which downloads as a PDF. The AI does all the matching, scoring, averaging and deciding, and lists anything in the resume to double-check. G.A.B.Y. only shows its answer. The 80% rule is in `src/prompts/score.txt`. If the job needs a **cover letter**, tick the box: the AI asks anything it needs to know, writes a short one from the tailored resume, and the pasted letter downloads as a matching PDF. How it should sound is in `src/prompts/cover.txt`. Files are named `CV꞉Last name-Company - Job title.pdf` and `CL꞉…`.
+4. **Applications**: every job applied to, by date, with its stage, notes, follow-up date, scores and the resume that was sent. Once you hear back, it also keeps company contacts and appointments, adds them to Google, Outlook or Apple / iCal calendars, and has your AI prepare screening and interview questions.
+5. **Settings**: ChatGPT, Claude or Copilot; G.A.B.Y.'s voice and voice commands, each on or off; compressed backups (`.gaby`); a daily reminder; restore.
+
+**On an iPhone or iPad**, ChatGPT, Claude, LinkedIn, Indeed, ZipRecruiter (when the location is a city and state) and Google Calendar open in their apps if they're installed, and on the web if not. Copilot and Outlook open on the web, because their apps don't accept these links. Backups go to Downloads in the Files app, and Apple Calendar opens the event ready to add.
+
+**Undo:** ⌘Z takes back every change to your work, one at a time, on any page, and ⇧⌘Z puts it back (Ctrl+Z and Ctrl+Shift+Z or Ctrl+Y on Windows). It remembers until the page is closed. The X in a text box clears it.
+
+There are no accounts, keys or servers. Prompts are copied to the clipboard and answers are pasted back. Each answer stays in its box, where it can be read and edited, and the scores, resume or search follow the edits. Name, email, phone, address and links are taken out of the resume before it goes into a prompt. Work authorization is included, because it's often a hard requirement.
+
+## What's in here
+| Path | What it is |
+|---|---|
+| `index.html` | The finished app. Built by the script, so don't edit it by hand. |
+| `site.webmanifest`, `icons/` | The logo, browser-tab and home-screen icons, her portrait, and the link-preview image. |
+| `assets/`, `tools/make-art.py` | Her two original drawings, and the script that turns them into `icons/` and the lines of light in `src/art/`. Swap a drawing under the same name (transparent background), run `python3 tools/make-art.py`, then rebuild. |
+| `src/prompts/` | **The words sent to the AI**, in plain text. Edit these to change how it scores or writes. Leave the `{{THINGS}}` in place. |
+| `src/page.html` | The page's structure. |
+| `src/styles/` | Colors and layout. |
+| `src/scripts/` | How it works, one file per part. |
+| `src/build.py` | Puts it all together into `index.html`. |
+| `tests/tests.html` | Automatic checks. |
+
+After any change:
+
+```bash
+python3 src/build.py
+```
+
+The checks need a local server. Run this, then open http://localhost:4300/tests/tests.html
+
+```bash
+python3 -m http.server 4300
+```
+
+## Putting it online
+Upload `index.html`, `site.webmanifest` and `icons/`. Once you know the address, put it in `SITE_URL` in `src/build.py`, rebuild and upload again, so link previews can find their image.
+
+Each person's data stays in their own browser, so one link works for everybody.

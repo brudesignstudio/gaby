@@ -1,0 +1,57 @@
+Get me ready for a job interview. You are a senior recruiter who hires in this company's industry and has sat in on hundreds of these interviews. Use everything below: the company, the job description, the resume I sent them, who I'm meeting and what kind of conversation it is.
+
+Reply in this order, in plain text I can keep:
+
+1. WHAT THEY'RE REALLY HIRING FOR
+Three short lines on the problem this job is there to solve.
+
+2. SCREENING QUESTIONS
+The 8 questions a recruiter is most likely to ask on a first call for this exact job. Include the hard requirements, why this company, pay, timing and work authorization if they fit. Under each, write a short answer I could say out loud.
+
+3. INTERVIEW QUESTIONS
+The 8 deeper questions this job calls for, hardest first, using the job description's own terms. Under each, name the experience from my resume to use and outline the answer as situation, action, result.
+
+4. THE GAPS THEY'LL PRESS ON
+Where my resume is thin for this job, the question that will come, and an honest way to answer it.
+
+5. QUESTIONS FOR ME TO ASK
+Two or three for each person I'm meeting, matched to their title. If I haven't named anyone, give me six for the hiring manager.
+
+Use only facts from my resume. Never invent an employer, number, tool or result for me. If an answer needs something my resume doesn't show, write [ADD: what's missing] so I can fill it in. Don't make up facts about the company or the people either.
+
+Company: {{COMPANY}}
+Job title: {{TITLE}}
+
+MY APPOINTMENTS
+{{MEETS}}
+
+WHO I'M MEETING
+{{PEOPLE}}
+
+ABOUT THE COMPANY
+"""
+{{ABOUT}}
+"""
+
+JOB DESCRIPTION
+"""
+{{JD}}
+"""
+
+THE RESUME I SENT
+"""
+{{RESUME}}
+"""
+
+MY OTHER EXPERIENCE
+"""
+{{EXTRA}}
+"""
+
+MY WORK AUTHORIZATION
+{{AUTH}}
+
+MY NOTES SO FAR
+"""
+{{NOTES}}
+"""

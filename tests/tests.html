@@ -1,0 +1,153 @@
+<!doctype html><meta charset="utf-8"><title>G.A.B.Y. checks</title>
+<style>body{font:15px/1.5 system-ui;margin:24px;max-width:900px}li.bad{color:#b00020;font-weight:600}iframe{width:1100px;height:10px;border:0;visibility:hidden}</style>
+<h1 id="sum">Running…</h1><ol id="out"></ol><iframe id="app" src="../index.html?demo"></iframe>
+<script>
+const out = document.querySelector("#out"); let good = 0, bad = 0;
+const ok = (name, pass, got) => { pass ? good++ : bad++; const li = document.createElement("li"); li.className = pass ? "" : "bad"; li.textContent = (pass ? "" : "FAILED: ") + name + (pass ? "" : ` (got ${typeof got === "string" ? got : JSON.stringify(got)})`); out.append(li); };
+const eq = (name, got, want) => ok(name, JSON.stringify(got) === JSON.stringify(want), got);
+/* A tiny Word file: one stored (uncompressed) part is enough to test the reader */
+function docx(xml){
+  const enc = new TextEncoder(), n = enc.encode("word/document.xml"), b = enc.encode(xml), u16 = v => [v & 255, v >> 8 & 255], u32 = v => [...u16(v & 65535), ...u16(v >>> 16)];
+  const local = [...u32(0x04034b50), ...u16(20), ...u16(0), ...u16(0), ...u32(0), ...u32(0), ...u32(b.length), ...u32(b.length), ...u16(n.length), ...u16(0), ...n, ...b];
+  const cen = [...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0), ...u16(0), ...u32(0), ...u32(0), ...u32(b.length), ...u32(b.length), ...u16(n.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(0), ...n];
+  return new Uint8Array([...local, ...cen, ...u32(0x06054b50), ...u32(0), ...u16(1), ...u16(1), ...u32(cen.length), ...u32(local.length), ...u16(0)]).buffer;
+}
+document.querySelector("#app").onload = async e => {
+  const win = e.target.contentWindow, G = win.GABY_TEST, S = G.S;
+  try {
+    eq("Boolean: lower-case operators and missing quotes are fixed", G.cleanBoolean('(project manager or "site lead") and (tampa or orlando)'), '("project manager" OR "site lead") AND ("tampa" OR "orlando")');
+    eq("Boolean: curly quotes, code block and chat are cleaned", G.cleanBoolean('Sure! Here it is (ready to paste):\n```text\n(“A B” OR “C”) AND (“D”)\n```\nWant a shorter one?'), '("A B" OR "C") AND ("D")');
+    eq("Boolean: chat without a code block is dropped", G.cleanBoolean('Here you go:\n("A" OR "B")\nAND\n("C")\nHope that helps and good luck!'), '("A" OR "B") AND ("C")');
+    eq("Boolean: loose terms get parentheses", G.cleanBoolean('"A" AND "B"'), '("A") AND ("B")');
+    eq("Boolean: unclosed parenthesis is closed", G.cleanBoolean('("A" OR "B"'), '("A" OR "B")');
+    eq("Boolean: plain chat isn't a search", G.cleanBoolean("I can't help with that."), "");
+    eq("Location moves to the job board's box", G.splitLocation('("PM") AND ("x") AND ("Tampa" OR "Florida")', "Tampa, FL"), { q:'("PM") AND ("x")', where:"Tampa, FL" });
+    const reply = `Company: Acme\n**Job title:** Lead\n**Fit score: 84%** - strong match for 5 years\n2. Niche score: 71.5% – close\nHard requirements score: 90%\n\nStrengths:\n- One\n- Two\nGaps:\n1. Three\n\nAverage: 81.8%\n\n\`\`\`text\nRESUME START\nHEADLINE: Lead\nSECTION: Experience\nROLE: Lead | Acme | Tampa | 2020 - 2024\n- Did 5 things\nRESUME END\n\`\`\``;
+    const r = G.parseReply(reply);
+    eq("Reply: three scores", [r.fit?.n, r.niche?.n, r.hard?.n], [84, 71.5, 90]);
+    eq("Reply: company, title, strengths, gaps", [r.company, r.title, r.strengths, r.gaps], ["Acme", "Lead", ["One", "Two"], ["Three"]]);
+    ok("Reply: resume is found and trimmed", r.resume.startsWith("HEADLINE: Lead") && r.resume.endsWith("- Did 5 things"), r.resume);
+    const tb = G.parseReply("| Fit score | 88% | good |\n| Niche score | 70% | ok |\n| Hard requirements score | 95% | yes |"); eq("Reply: scores in a table", [tb.fit?.n, tb.niche?.n, tb.hard?.n], [88, 70, 95]);
+    const nf = G.parseReply("Niche fit score: 40%\nHard requirements score: 50%"); eq("Reply: niche isn't mistaken for fit", [nf.fit, nf.niche?.n], [null, 40]);
+    { const v = (a, w) => { const x = G.parseReply(`Fit score: 95%\nNiche score: 95%\nHard requirements score: 95%\nAverage score: ${a}%\nVerdict: ${w}\nStrengths:\n- One\nGaps:\n- Two`); return [x.avg?.n, x.worth, x.verdict, x.gaps]; };
+      eq("The AI's average and verdict are shown as written, never worked out here", [v("12", "Not worth applying - too junior"), v("81.5", "**Worth applying** - close match")], [[12, false, "too junior", ["Two"]], [81.5, true, "close match", ["Two"]]]);
+      eq("The AI's own list of things to check is read", ["RESUME END\n```\n\n**CHECK THESE:**\n- Saved 55%\n- Fake Corp", "RESUME END\n\nCHECK THESE:\n- None", "RESUME END"].map(x => G.parseReply(x).checks), ["Saved 55%\nFake Corp", "None", ""]);
+      const old = { fit:90, niche:90, hard:90 }; eq("Scores saved before this still open", [G.normalize("job", { result:old, resume:"x" }).result.worth, G.normalize("job", { result:old }).result.worth, G.normalize("apps", [{ scores:old }])[0].scores.avg], [true, false, null]); }
+    { const rig = { role:"Project Manager", location:"St. Petersburg, FL", bool:'("PM" OR "Project Manager") AND ("St. Petersburg" OR "Florida")' }, d = G.boardUrls(rig, false), i = G.boardUrls(rig, true), far = G.boardUrls({ ...rig, location:"Remote" }, true);
+      eq("ZipRecruiter gets the title and location", [new URL(d.ziprecruiter).searchParams.get("search"), new URL(d.ziprecruiter).searchParams.get("location"), new URL(far.ziprecruiter).searchParams.get("location")], ["Project Manager", "St. Petersburg, FL", "Remote"]);
+      eq("On an iPhone, job boards use the addresses their apps open", [new URL(i.linkedin).pathname, new URL(i.indeed).pathname, new URL(i.ziprecruiter).pathname], ["/jobs/search", "/jobs", "/Jobs/Project-Manager/-in-St-Petersburg,FL"]);
+      const L = G.LLMS; eq("On an iPhone, the AI opens at an address its app opens", [G.llmUrl(L.chatgpt, "", true), G.llmUrl(L.chatgpt, "a b", true), G.llmUrl(L.claude, "", true), G.llmUrl(L.chatgpt, "", false)], ["https://chatgpt.com/#native", "https://chatgpt.com/?q=a%20b", "https://claude.ai/new", "https://chatgpt.com/"]); }
+    ok("Pasting the prompt back is caught, for all three prompts", [G.rigPrompt(), G.scorePrompt(), G.tailorPrompt()].every(G.isOwnPrompt) && !G.isOwnPrompt(reply), "");
+    const p = G.scorePrompt(); ok("Prompt leaves out name, email, phone and links", !/Maya Torres|maya\.torres|555-0142|linkedin\.com/i.test(p), p.match(/Maya Torres|maya\.torres|555-0142|linkedin\.com/i)?.[0]);
+    ok("Prompt keeps the experience", /Bayline Builders/.test(p) && /42,000/.test(p) && /2018 - 2021/.test(p) && !/\{\{/.test(p), "");
+    eq("Scrubbing keeps years and ordinary sentences", G.scrub("2015-2018 2019\nLed 12 engineers to drive revenue in court filings"), "2015-2018 2019\nLed 12 engineers to drive revenue in court filings");
+    eq("Contact details are read from a resume", G.guessContact("JOSÉ GARCÍA\nMiami, FL • 305-555-0100 • jose@example.com\nSUMMARY"), { name:"José García", email:"jose@example.com", phone:"305-555-0100", city:"Miami, FL", link:"" });
+    eq("Work authorization is read when it's stated", ["Ann Lee\nGreen Card holder", "Ann Lee\nU.S. Citizen", "A\nb\nc\nd\ne\nf\ng\nh\nWork authorization: H1B", "Ann Lee\nMiami, FL", "A\nb\nc\nd\ne\nf\ng\nh\nFiled H-1B petitions for 40 hires"].map(G.guessAuth), ["Green Card", "US Citizen", "H-1B", "", ""]);
+    eq("Older saves default to US Citizen, a blank stays blank", [G.normalize("cv", { name:"Ann" }).auth, G.normalize("cv", { auth:"" }).auth], ["US Citizen", ""]);
+    ok("Work authorization is in the prompt and on the contact line", /MY WORK AUTHORIZATION\nUS Citizen/.test(G.scorePrompt()) && G.layoutResume(G.DEMO_RESUME, S.cv).pages[0].some(t => t.s?.endsWith("| US Citizen")), "");
+    const wide = G.layoutResume(G.DEMO_RESUME, { ...S.cv, email:"a.very.long.address.for.maya.torres@example.com" }).pages[0]; ok("A long contact line breaks between items", wide.some(t => t.s === "US Citizen"), wide.slice(0, 5));
+    const say = t => { const c = G.parseCommand(t); return c ? [c.do, c.arg] : null; };
+    eq("Voice: moving around", ["Go to Job Match.", "Hey G.A.B.Y., resume", "open my applications", "show me the settings"].map(say), [["go", "match"], ["go", "resume"], ["go", "tracker"], ["go", "settings"]]);
+    eq("Voice: filling in the search keeps the words as spoken", ["Set role to Project Manager", "Gaby, change my location to St. Petersburg, FL"].map(say), [["field", { key:"role", value:"Project Manager" }], ["field", { key:"location", value:"St Petersburg FL" }]]);
+    eq("Voice: actions", ["Build my search", "search LinkedIn", "score this job", "I've applied to this", "Download my résumé", "Save a backup", "turn your voice off", "stop listening"].map(t => say(t)?.[0]), ["build", "board", "score", "applied", "pdf", "backup", "voice", "mic-off"]);
+    eq("Voice: moving an application", ["Mark Ridgeway Medical as interviewing", "show rejected applications", "show all"].map(say), [["stage", { who:"ridgeway medical", stage:"interview" }], ["filter", "rejected"], ["filter", ""]]);
+    { const was = S.look, seen = ["show gaby", "brain", "SHOW GABY", "BRAIN", "Show gaby", "Brain", "Show Gaby", "hello", "brain", "brain"].map(t => { G.ask(t); return S.look; }); S.look = was;
+      eq("Easter egg: typed in the chat, in any case, and brain ends it", seen, ["visual", "brain", "visual", "brain", "visual", "brain", "visual", "visual", "brain", "brain"]);
+      eq("Easter egg: voice commands don't open it", ["show gaby", "show your visual", "show your brain"].map(say), [null, null, null]);
+      ok("Easter egg: nothing in the app gives it away", !/portrait|visual/i.test([...win.document.querySelectorAll("header,main,dialog")].map(x => x.textContent).join(" ") + G.STEPS.map(s => s.say).join(" ")), ""); }
+    eq("Voice: ordinary talk does nothing", ["I need to go to the store", "home", "she applied to that job yesterday", "the resume was great", "open the door"].map(say), [null, null, null, null, null]);
+    eq("Voice: an unknown request by name gets an answer", say("Gaby, make me a sandwich")?.[0], "unknown");
+    eq("Demo starts on the name Demo, in any case", ["DEMO", " demo ", "Demo", "Demoni"].map(G.isDemoName), [true, true, true, false]);
+    { const n = S.apps.length; G.hear("Mark Ridgeway as offer"); eq("Voice: the change is made, and only that one", [S.apps.find(a => a.company.startsWith("Ridgeway")).stage, S.apps.length], ["offer", n]); G.hear("Mark construction as rejected"); eq("Voice: an unclear match changes nothing", S.apps.filter(a => a.stage === "rejected").length, 2); }
+    const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+    eq("Word file: paragraphs, bullets and tabs", await G.readDocx(docx(`<w:document ${W}><w:body><w:p><w:pPr><w:tabs><w:tab/></w:tabs></w:pPr><w:r><w:t>Ann</w:t><w:tab/><w:t>Lee</w:t></w:r></w:p><w:p><w:pPr><w:numPr/></w:pPr><w:r><w:t>Built it</w:t></w:r></w:p></w:body></w:document>`)), "Ann\tLee\n- Built it");
+    const c = document.createElement("canvas").getContext("2d"), s = "Hamburgefonstiv WAVE 0123 (Résumé) – ’ñ’ & Co."; c.fontKerning = "none";
+    for (const b of [false, true]){ c.font = `${b ? "bold " : ""}100px Helvetica`; const real = c.measureText(s).width, mine = G.textWidth(s, 100, b); ok(`PDF letter widths match Helvetica${b ? " Bold" : ""}`, Math.abs(real - mine) / real < .012, [real, mine]); }
+    const lay = G.layoutResume(G.DEMO_RESUME, S.cv); eq("Sample resume fits one page", lay.pages.length, 1);
+    ok("Nothing runs past the margins", lay.pages.flat().every(t => t.line || t.x + G.textWidth(t.s, t.size, t.bold) <= 559 && t.y < 745), "");
+    const long = G.layoutResume("SECTION: Experience\n" + Array.from({ length:9 }, (_, i) => `ROLE: Role ${i} | Co | Town | 2020\n` + "- A long line about work that wraps around the page because it keeps on going and going until it has to\n".repeat(6)).join(""), S.cv); ok("A long resume runs to more pages, inside the margins", long.pages.length >= 2 && long.pages.flat().every(t => t.line || t.y < 745), long.pages.length);
+    eq("Letters the PDF can't show are reported", G.layoutResume("SECTION: A\n- 東 Łódź ≥ 5", S.cv).missing, ["東"]);
+    eq("File names", [["CV", "Maya Torres", "Harborlight Construction", "Healthcare Project Manager"], ["CL", "Ana de la Cruz Jr., PMP", "A/B: Co", "PM"], ["CV", "Vincent Van Dyke", "", "PM"], ["CL", "", "Acme", ""], ["CV", "", "", ""]].map(x => G.fileName(...x)),
+      ["CV\ua789Torres-Harborlight Construction - Healthcare Project Manager.pdf", "CL\ua789de la Cruz-A B Co - PM.pdf", "CV\ua789Van Dyke - PM.pdf", "CL\ua789Acme.pdf", "CV.pdf"]);
+    { const body = "Dear Hiring Manager,\n\nI built it.\nIt works.\n\nCan we talk?", full = "Here you go:\n```\nLETTER START\n" + body + "\nLETTER END\n```\nCHECK THESE:\n- \"built\"";
+      eq("Cover letter: reads the letter and what to check", G.readLetter(full), { text:body, checks:'"built"', asks:false }); eq("Cover letter: takes the last rewrite", G.readLetter(full + "\n\n" + full.replace("I built it", "I fixed it")).text.includes("fixed"), true);
+      eq("Cover letter: questions aren't a letter", G.readLetter("Before I write it:\n1. Why this company?\n2. How big was the team?"), { text:"", checks:"", asks:true }); eq("Cover letter: a plain letter works too", G.readLetter(body).text, body);
+      eq("Cover letter: paragraphs and sign-off", [G.parseLetter(body), G.parseLetter(body + "\n\nBest regards,\nMaya Torres"), G.parseLetter("Dear Ana,\nOne.\nTwo.").paras], [{ paras:["Dear Hiring Manager,", "I built it. It works.", "Can we talk?"], close:"Sincerely,", name:"" }, { paras:["Dear Hiring Manager,", "I built it. It works.", "Can we talk?"], close:"Best regards,", name:"Maya Torres" }, ["Dear Ana,", "One.", "Two."]]);
+      const lp = G.layoutLetter(body, S.cv, { company:"Acme", title:"PM", date:"2026-12-26" }).pages, ls = lp[0].map(x => x.s); ok("Cover letter: one page with name, date, job and sign-off", lp.length === 1 && ls[0] === S.cv.name && ["December 26, 2026", "Acme", "Re: PM", "Sincerely,"].every(x => ls.includes(x)) && ls.at(-1) === S.cv.name && !ls.some(x => /US Citizen/.test(x)), ls);
+      const cp = G.coverPrompt(); ok("Cover letter: the prompt has the tailored resume, job and company, without contact details", cp.includes("HEADLINE:") && cp.includes(S.job.jd.slice(0, 40)) && cp.includes(S.job.about) && !cp.includes(S.cv.email) && !cp.includes(S.cv.name) && !/\{\{/.test(cp) && G.isOwnPrompt(cp), cp.slice(-600));
+      const $ = s => win.document.querySelector(s), was = structuredClone([S.job, S.apps]); ok("Cover letter: hidden until ticked", $("#cover").hidden, ""); $("#j-cover").click(); ok("Cover letter: ticking opens it", !$("#cover").hidden && S.job.cover, "");
+      $("#j-letter").value = full; $("#j-letter").dispatchEvent(new win.InputEvent("input", { bubbles:true, inputType:"insertFromPaste" })); eq("Cover letter: pasting shows the PDF", [$("#j-letter").value === full, $("#cl-pdf").hidden, win.document.querySelectorAll("#cl-out .sheet").length], [true, false, 1]);
+      $("#j-jd").value = S.job.jd; $("#j-jd").dispatchEvent(new win.InputEvent("input", { bubbles:true }));$('[data-act="applied"]').click(); eq("Cover letter: goes into the application's record", S.apps.find(a => a.id === S.job.appId).letter, body);
+      $("#j-cover").click(); ok("Cover letter: unticking hides it and keeps the text", $("#cover").hidden && S.job.letter === full, ""); Object.assign(S, { job:was[0], apps:was[1] }); }
+    const pdf = await G.writePDF(lay.pages, { title:"José (test)", author:"A\\B" }).text(), xr = Number(/startxref\n(\d+)/.exec(pdf)[1]);
+    const offs = [...pdf.slice(xr).matchAll(/(\d{10}) 00000 n/g)].map(m => Number(m[1])); ok("PDF index points at the right places", pdf.slice(xr, xr + 4) === "xref" && offs.every((o, i) => pdf.startsWith(`${i + 1} 0 obj`, o)), "");
+    const back = await G.readResume(new win.File([G.writePDF(lay.pages, { title:"t", author:"a" })], "r.pdf")); ok("A PDF G.A.B.Y. made reads back as text, in order", back.indexOf("Maya Torres") < back.indexOf("EXPERIENCE") && back.includes("Delivered a 42,000 sq ft") && back.indexOf("EXPERIENCE") < back.indexOf("EDUCATION"), back.slice(0, 300));
+    const blob = await G.backupBlob(), b = await G.readBackup(new File([blob], "x.gaby")); eq("Backup restores everything", [b.data.apps, b.data.cv, b.data.job, b.data.rig, b.data.user], [S.apps, S.cv, S.job, S.rig, S.user]);
+    const plain = JSON.stringify(b.data).length; ok(`Backup is compressed (${plain} to ${blob.size} bytes)`, blob.size < plain / 3, blob.size);
+    eq("Someone else's file is refused", await G.readBackup(new File(["{}"], "x")).catch(e => e.message.slice(0, 20)), "That isn't a G.A.B.Y");
+    const odd = G.normalize("apps", [{ id:'"><img>', stage:"zzz", date:"nope", scores:{ fit:"x" } }, null])[0]; ok("A damaged record is repaired", /^\w+$/.test(odd.id) && odd.stage === "applied" && odd.scores === null && odd.log.length === 1, odd);
+    eq("Unsafe links are dropped", [G.safeUrl("javascript:alert(1)"), G.safeUrl("example.com/a")], ["", "https://example.com/a"]);
+    { const al = S.apps.find(x => x.company.startsWith("Alder")), m = al.meets[0], e = G.calEvent(al, m), g = new URL(G.googleUrl(e)), o = new URL(G.outlookUrl(e, "outlook.live.com")), ics = G.icsText(al, m), un = ics.replace(/\r\n /g, "");
+      eq("Calendar: 2:00 PM local time, one hour", [e.start.getHours(), e.start.getMinutes(), (e.end - e.start) / 6e4], [14, 0, 60]);
+      const z = d => d.toISOString().replace(/[-:]|\.\d+/g, ""); eq("Google link has the right time and title", [g.searchParams.get("dates"), g.searchParams.get("text")], [z(e.start) + "/" + z(e.end), "Video interview with Alder & Finch Construction"]);
+      eq("Outlook link has the right time", new Date(o.searchParams.get("startdt")).getTime(), +e.start);
+      ok("Contacts' emails and phones aren't in calendar links", !/whitfield|555-0/i.test(decodeURIComponent(g.href + o.href)), "");
+      ok("iCal file is well formed", ics.split("\r\n").every(l => new TextEncoder().encode(l).length <= 75) && un.includes("UID:demomeet@gaby") && un.includes("DTSTART:" + z(e.start)) && un.includes("dana.whitfield@example.com"), ics);
+      const p = G.interviewPrompt(al); ok("Interview prompt has the job, the people and the resume", ["Luis Ortega, Director of Construction", "medical offices", "Healthcare or occupied", "HEADLINE:", "2:00"].every(x => p.includes(x)) && !p.includes("{{"), p);
+      ok("Interview prompt leaves out emails and phones", !/@example|555-0/.test(p), "");
+      const bad = G.normalize("apps", [{ contacts:[null, { name:5 }], meets:[{ kind:"zz", date:"x", time:"99:99", mins:7, id:'"' }] }])[0]; ok("Damaged contacts and appointments are repaired", bad.contacts.length === 2 && bad.contacts[1].name === "" && bad.meets[0].date === "" && bad.meets[0].time === "" && bad.meets[0].mins === 60, bad); }
+    { const before = JSON.stringify([S.rig, S.cv, S.apps]), doc = win.document, undo = () => doc.querySelector("#toast .link").click();
+      for (const [v, k] of [["rig", "rig"], ["resume", "cv"], ["tracker", "apps"]]){ G.clearPage(v); ok(`Clear everything empties ${v}`, k === "apps" ? !S.apps.length : !S[k].text && !S[k].role, S[k]); undo(); }
+      eq("Undo brings all of it back", JSON.stringify([S.rig, S.cv, S.apps]) === before, true); }
+    { const doc = win.document, $ = s => doc.querySelector(s), wait = () => new Promise(r => setTimeout(r, 15)), snap = () => JSON.stringify([S.rig, S.cv, S.job, S.apps]), key = (shift, k = "z") => doc.body.dispatchEvent(new win.KeyboardEvent("keydown", { key:k, metaKey:true, shiftKey:shift, bubbles:true, cancelable:true }));
+      const type = async (s, v, inputType = "insertText") => { $(s).value = v; $(s).dispatchEvent(new win.InputEvent("input", { bubbles:true, inputType, data:v.slice(-1) })); await wait(); };
+      await wait(); G.HIST.reset(); const states = [snap()], step = async f => { await f(); await wait(); states.push(snap()); };
+      await step(async () => { for (const v of ["N", "Nu", "Nur"]) await type("#r-role", v); });
+      await step(() => $("#r-role").parentElement.querySelector(".clear").click());
+      await step(() => type("#c-email", "new@example.com", "insertFromPaste"));
+      await step(() => G.hear("Mark Keystone as offer"));
+      await step(() => G.clearPage("resume"));
+      await step(() => { G.openApp(S.apps[0].id); $("#rec-del").click(); });
+      const seen = [], n = states.length - 1; for (let i = n; i--;){ key(false); await wait(); seen.push(snap() === states[i]); } eq("Undo goes back through every kind of change, one at a time", seen, Array(n).fill(true));
+      key(false); await wait(); ok("Undo stops at the start", snap() === states[0], "");
+      const again = []; for (let i = 1; i <= n; i++){ key(true); await wait(); again.push(snap() === states[i]); } eq("Redo brings each one back", again, Array(n).fill(true));
+      key(false); await wait(); await type("#r-ind", "x"); const mine = snap(); key(true); await wait(); ok("A new change ends the redo list", snap() === mine, "");
+      for (let i = 0; i < n + 1; i++) key(false); await wait(); ok("All the way back to where it began", snap() === states[0], "");
+      const c = S.apps.length; $("#app-add").click(); await wait(); $("#rec").close(); await wait(); await wait(); key(false); await wait(); eq("An empty application closed by accident isn't a step", [S.apps.length, snap() === states[0]], [c, true]);
+      G.HIST.reset(); $("#r-answer").value = '"A" or "B"'; $("#r-answer").dispatchEvent(new win.InputEvent("input", { bubbles:true, inputType:"insertFromPaste" })); await wait(); const b = S.rig.bool; key(false); await wait(); eq("A pasted answer is one step", [b, snap() === states[0]], ['("A") OR ("B")', true]);
+      G.HIST.reset(); const put = (s, v, inputType) => { $(s).value = v; $(s).dispatchEvent(new win.InputEvent("input", { bubbles:true, inputType })); }, full = reply + "\n\nCHECK THESE:\n- None";
+      put("#r-answer", '("A") AND ("B")', "insertFromPaste"); eq("A pasted search stays in its box", [$("#r-answer").value, S.rig.answer], Array(2).fill('("A") AND ("B")')); put("#r-answer", '("A") AND ("Bc")', "insertText"); eq("Editing it updates the search", S.rig.bool, '("A") AND ("Bc")');
+      put("#j-reply", full, "insertFromPaste"); await wait(); eq("A pasted answer stays in its box", [$("#j-reply").value === full, S.job.reply === full, S.job.result.fit], [true, true, 84]);
+      S.job.jd += " changed"; put("#j-reply", full.replace("84%", "61%"), "insertText"); await wait(); eq("Editing the answer updates the scores", [S.job.result.fit, $("#j-result strong").textContent], [61, "61%"]); ok("Editing an old answer still warns that the job changed", !!$("#j-result .note"), "");
+      S.job.resume += "\n- Mine"; put("#j-reply", full.replace("84%", "62%"), "insertText"); ok("Editing a score keeps your own resume edits", S.job.resume.endsWith("- Mine"), S.job.resume); put("#j-reply", full.replace("Did 5", "Did 6"), "insertText"); ok("Editing the resume in the answer updates the resume", S.job.resume.endsWith("- Did 6 things"), S.job.resume);
+      put("#j-reply", "Fit score:", "insertText"); eq("A half-finished edit changes nothing", [S.job.result.fit, S.job.reply], [84, "Fit score:"]);
+      const dt = new win.DataTransfer(); dt.setData("text/plain", full); $("#j-reply").dispatchEvent(new win.ClipboardEvent("paste", { clipboardData:dt, bubbles:true, cancelable:true })); ok("Pasting a whole new answer replaces the old one", $("#j-reply").value === full, $("#j-reply").value);
+      await wait(); $("#j-reply").parentElement.querySelector(".clear").click(); await wait(); eq("The X empties the box and keeps the scores", [S.job.reply, S.job.result.fit], ["", 84]); key(false); await wait(); ok("Undo brings the answer back", $("#j-reply").value === full, ""); }
+    { const $ = s => win.document.querySelector(s), a = S.apps.find(x => x.company.startsWith("Alder")), was = structuredClone(a.contacts), put = (f, v) => { const e = $(`[data-p="2"] [data-f="${f}"]`); e.value = v; e.dispatchEvent(new win.InputEvent("input", { bubbles:true })); };
+      eq("Contacts from before there was a Save button load as saved, blank ones don't", G.normalize("apps", [{ contacts:[{ name:"Al" }, {}, { name:"Bo", saved:false }] }])[0].contacts.map(p => p.saved), [true, false, false]);
+      G.openApp(a.id); eq("Saved contacts show as cards", win.document.querySelectorAll(".contact").length, 2);
+      $('[data-add="person"]').click(); $("[data-keep]").click(); ok("An empty contact can't be saved", !a.contacts[2].saved, "");
+      put("name", " Jane Doe "); put("email", "jane@example.com"); put("phone", "123 456 7891"); ok("Typing is kept before Save", a.contacts[2].name.includes("Jane"), "");
+      $("[data-keep]").click(); eq("Saving a contact makes a card", [a.contacts[2].saved, a.contacts[2].name, $('[data-p="2"] b').textContent, $('[data-p="2"] a[href^="tel"]').getAttribute("href"), !!$('[data-p="2"] input')], [true, "Jane Doe", "Jane Doe", "tel:1234567891", false]);
+      $('[data-p="2"] [data-edit]').click(); eq("Edit brings the boxes back", $('[data-p="2"] input').value, "Jane Doe"); put("name", "Jane Roe"); $('[data-p="2"] input').dispatchEvent(new win.KeyboardEvent("keydown", { key:"Enter", bubbles:true, cancelable:true })); eq("Enter saves too", $('[data-p="2"] b').textContent, "Jane Roe");
+      a.contacts = was; $("#rec").close(); }
+    { const f = q => G.searchDesk(q), top = q => { const h = f(q).hits[0]; return h?.app ? h.app.company.split(" ")[0] : h?.go || ""; }, how = q => f(q).how;
+      eq("Chat: finds a contact by name, title, email or phone", ["Dana", "luis ortega", "director of construction", "dana.whitfield@example.com", "813-555-0164", "8135550164", "phone number for Dana"].map(top), Array(7).fill("Alder"));
+      eq("Chat: finds a job by company, part of it, notes, description or stage", ["ridgeway", "bridge", "clinic schedule", "medical office projects", "when is my interview with Alder?"].map(top), ["Ridgeway", "Gulfbridge", "Alder", "Alder", "Alder"]);
+      eq("Chat: forgives a typo and says so", [top("Ridgway"), how("Ridgway"), top("Whitfeild")], ["Ridgeway", "close", "Alder"]);
+      eq("Chat: a word only in your resume points to your resume", [f("Corrigan").hits.length, top("Corrigan")], [1, "resume"]);
+      eq("Chat: nonsense finds nothing", [f("zzqx").hits.length, how("zzqx"), how("x")], [0, "none", "short"]);
+      const doc = win.document, last = () => [...doc.querySelectorAll("#chat-log > .her")].at(-1), keep = S.apps[0].notes; doc.querySelector("#ask").click(); S.apps[0].notes = '<img src=x onerror="top.HACK=1"> zebra'; G.ask("zebra"); ok("Chat: a note can't run code", !last().querySelector("img") && last().querySelector("mark").textContent === "zebra", last().innerHTML); S.apps[0].notes = keep;
+      const k = S.apps.find(x => x.company.startsWith("Keystone")); G.ask("mark Keystone as offer"); eq("Chat: commands work, and Undo does too", [k.stage, (last().querySelector(".link").click(), k.stage)], ["offer", "applied"]);
+      G.ask("open Keystone"); ok("Chat: open brings up the record", doc.querySelector("#rec").open && doc.querySelector("#a-company").value === "Keystone Interiors", ""); doc.querySelector("#rec").close(); doc.querySelector("#chat-x").click(); }
+    ok("The name is always written G.A.B.Y.", !/\bGABY\b(?!_)|\bGaby\b/.test(win.document.body.textContent.replace(/\bGABY_TEST\b/g, "").replace(/\/\*[\s\S]*?\*\//g, "")), "");
+    eq("Commands work with the name typed any way", ["G.A.B.Y., go home", "G.A.B.Y. what's next?", "Gaby, go home"].map(say), [["go", "home"], ["next", null], ["go", "home"]].map(x => x.map(v => v ?? undefined)));
+    eq("Chat: asking who you know somewhere is an exact match", G.searchDesk("who do I know at Alder").how, "exact");
+    const at = (d, h) => new Date(2026, 11, d, h), base = { on:true, time:"17:00", alerted:"", lastAt:0, changedAt:+at(10, 12) };
+    eq("Reminder: not before the set time", G.reminderDue(base, at(10, 16)), ""); eq("Reminder: due at the set time", G.reminderDue(base, at(10, 17)), "2026-12-10 day");
+    eq("Reminder: once a day", G.reminderDue({ ...base, alerted:"2026-12-10 day" }, at(10, 18)), ""); eq("Reminder: again the next day if still not saved", G.reminderDue({ ...base, alerted:"2026-12-10 day" }, at(11, 17)), "2026-12-11 day");
+    eq("Reminder: a missed one asks on opening", G.reminderDue(base, at(11, 9)), "2026-12-11 missed"); eq("Reminder: quiet when all is saved", G.reminderDue({ ...base, lastAt:+at(10, 13) }, at(10, 18)), ""); eq("Reminder: off means off", G.reminderDue({ ...base, on:false }, at(10, 18)), "");
+  } catch(err){ ok("Ran without errors", false, err.stack); }
+  document.querySelector("#sum").textContent = bad ? `${bad} failed, ${good} passed` : `All ${good} checks passed`;
+};
+</script>

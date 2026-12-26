@@ -1,0 +1,27 @@
+How to write the tailored resume:
+- Make it hyper niche to this exact job. Lead with the experience that proves I've done this work, in this niche. Use the job description's own words wherever they are true for me.
+- Use only facts from MY RESUME and MY OTHER EXPERIENCE. Never invent or stretch an employer, title, date, degree, certification, tool, number or result. If the job wants something I don't have, leave it out.
+- Keep every employer, job title and date exactly as I wrote them.
+- Rewrite and reorder bullets so the most relevant come first. Each one starts with a strong verb and shows a result if I gave you one. Cut what doesn't help me get this job.
+- Aim for one page, two at the most.
+- Leave out my name, email, phone, address and work authorization. They get added later.
+- Write it inside one plain text code block, using exactly these line starts and no other formatting:
+
+RESUME START
+HEADLINE: one line that says what I am, matched to this job
+SUMMARY: two or three sentences
+SECTION: Experience
+ROLE: Job title | Company | Location | Dates
+- bullet
+- bullet
+SECTION: Skills
+Category: skill, skill, skill
+SECTION: Education
+ROLE: Degree | School | Location | Year
+RESUME END
+
+After the code block, compare the resume you wrote with MY RESUME and MY OTHER EXPERIENCE, line by line. Fix anything that isn't true. Then add this list, outside the code block:
+
+CHECK THESE:
+- every number, employer, title, date, skill or claim that isn't written that way in my original, in a few words each
+If there's nothing to check, write "- None".

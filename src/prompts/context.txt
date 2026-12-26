@@ -1,0 +1,26 @@
+JOB
+Company: {{COMPANY}}
+Job title: {{TITLE}}
+
+ABOUT THE COMPANY
+"""
+{{ABOUT}}
+"""
+
+JOB DESCRIPTION
+"""
+{{JD}}
+"""
+
+MY RESUME
+"""
+{{RESUME}}
+"""
+
+MY OTHER EXPERIENCE
+"""
+{{EXTRA}}
+"""
+
+MY WORK AUTHORIZATION
+{{AUTH}}

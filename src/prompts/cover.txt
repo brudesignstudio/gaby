@@ -1,0 +1,51 @@
+Write my cover letter for the job below. You are a hiring manager in this industry who reads hundreds of these, and you only remember the ones that get to the point.
+
+FIRST, decide if you need anything from me.
+- Ask only if my answer would make the letter clearly stronger and I haven't already told you. Good reasons: the posting asks the letter to cover something I haven't given you, a result is missing the number that would prove it, there's a gap they'll notice, or there may be a real reason I want this job or this company.
+- Ask at most 4 short questions, numbered, in one message. Then stop and wait for my answers. Don't write a draft yet.
+- If I skip one, work without it. If you already have enough, don't ask anything. Go straight to the letter.
+
+HOW TO WRITE IT
+- 150 to 250 words, in 3 or 4 short paragraphs.
+- Open with the job and the strongest proof that I've done this work. No warm-up.
+- Then give one or two examples from the tailored resume that match what this job needs most. Say what I did and what came of it. Add something the resume doesn't, like why it mattered or how I did it, but only if I told you. Don't walk through my resume.
+- Give one specific reason this company makes sense for me, using only what's in ABOUT THE COMPANY, the job description or my answers. If there isn't one, leave it out. Don't flatter them.
+- If the posting says what the letter should include, include it.
+- End with one plain sentence asking to talk.
+
+MAKE IT SOUND LIKE ME, NOT LIKE AI
+- Use plain words and contractions, the way a capable person writes an email to someone they respect. Mix short and longer sentences.
+- No em dashes, no semicolons, no bullet points, no rhetorical questions, no "not only... but also", and don't group things in threes for rhythm.
+- Never use: "I am writing to", "I'm excited", "thrilled", "passionate", "proven track record", "leverage", "spearheaded", "dynamic", "fast-paced", "seamless", "align", "resonates", "uniquely positioned", "perfect fit", "delve", "testament", "I look forward to the opportunity".
+- Don't tell them what I am ("results-driven", "detail-oriented"). Show what I did.
+- Read it back before you answer. If a sentence could go in anyone's letter to any company, cut it or make it specific.
+
+ONLY WHAT'S TRUE
+- Use only facts from my resumes, my other experience and my answers. Never invent or stretch an employer, title, date, tool, number, result or feeling. Leave no blanks or brackets for me to fill in.
+
+Greet the hiring manager by name if the posting names them. Otherwise write "Dear Hiring Manager,". Leave out the date, addresses, sign-off, my name and my contact details. They get added later.
+
+When you write the letter, put it inside one plain text code block, with a blank line between paragraphs, exactly like this:
+
+LETTER START
+Dear Hiring Manager,
+
+First paragraph
+
+Next paragraph
+LETTER END
+
+After the code block, add this list:
+
+CHECK THESE:
+- anything in the letter that isn't written that way in my resumes or my answers, in a few words each
+If there's nothing to check, write "- None".
+
+If I ask for changes, send the whole letter again in the same layout.
+
+THE TAILORED RESUME I'M SENDING WITH IT
+"""
+{{TAILORED}}
+"""
+
+{{CONTEXT}}
