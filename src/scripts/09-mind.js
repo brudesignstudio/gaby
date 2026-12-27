@@ -1,4 +1,4 @@
-/* ---------- G.A.B.Y.'s mind: a sphere of light in the colors of her portrait. With the easter egg on (08-chat.js),
+/* ---------- G.A.B.Y.'s mind. At rest it's drawn into the background, where the forest grows out of it (09-scene.js). With the easter egg on (08-chat.js),
    her portrait shows instead, with the same light woven through her hair and head and never past her outline ---------- */
 const MIND = (() => {
   const canvas = $("#mind"), ctx = canvas.getContext("2d"), glow = document.createElement("canvas"), gx = glow.getContext("2d");
@@ -28,18 +28,18 @@ const MIND = (() => {
   { const b = Uint8Array.from(atob(LINES), c => c.charCodeAt(0)); let i = 0; const at = () => { const v = (b[i] << 8 | b[i + 1]) / 65535; i += 2; return v; };
     while (i < b.length){ const onFace = b[i] >> 6, n = b[i++] & 63; woven.push({ onFace, col:["rgb(255,138,31)", "rgb(255,170,90)", "rgb(214,122,60)", "rgb(255,205,150)"][Math.floor(Math.random() * 4)], pts:Array.from({ length:n }, () => [at(), at()]) }); } }
   // The portrait and the lines along her hair hold still, so they're drawn once per size and reused every frame
-  const still = { h:0, face:document.createElement("canvas"), hair:document.createElement("canvas") };
+  const kept = { h:0, face:document.createElement("canvas"), hair:document.createElement("canvas") };
   function prepare(w, h, dpr, lw){
-    if (still.h === h) return; still.h = h; for (const c of [still.face, still.hair]){ c.width = w; c.height = h; }
-    still.face.getContext("2d").drawImage(portrait, 0, 0, w, h);
-    const x = still.hair.getContext("2d"); x.globalCompositeOperation = "lighter"; x.lineCap = "round"; x.lineWidth = Math.max(.7 * dpr, 1.2 * lw);
+    if (kept.h === h) return; kept.h = h; for (const c of [kept.face, kept.hair]){ c.width = w; c.height = h; }
+    kept.face.getContext("2d").drawImage(portrait, 0, 0, w, h);
+    const x = kept.hair.getContext("2d"); x.globalCompositeOperation = "lighter"; x.lineCap = "round"; x.lineWidth = Math.max(.7 * dpr, 1.2 * lw);
     for (const l of woven){ x.globalAlpha = l.onFace ? .4 : .5; x.strokeStyle = l.col; x.beginPath(); l.pts.forEach((q, i) => x[i ? "lineTo" : "moveTo"](q[0] * w, q[1] * h)); x.stroke(); }
   }
   function weave(t, x, y, w, h, dpr, lw, rot){
     if (layer.width !== W || layer.height !== H){ layer.width = W; layer.height = H; }
     lx.globalCompositeOperation = "source-over"; lx.globalAlpha = 1; lx.clearRect(0, 0, W, H); lx.lineCap = "round";
     // Light runs outward along her own hair, stronger while she talks
-    lx.drawImage(still.hair, x, y, w, h); const wave = lx.createRadialGradient(x + THINK[0] * w, y + THINK[1] * h, 0, x + THINK[0] * w, y + THINK[1] * h, w * .9);
+    lx.drawImage(kept.hair, x, y, w, h); const wave = lx.createRadialGradient(x + THINK[0] * w, y + THINK[1] * h, 0, x + THINK[0] * w, y + THINK[1] * h, w * .9);
     for (let i = 0; i <= 12; i++) wave.addColorStop(i / 12, `rgba(0,0,0,${Math.min(1, .35 + .65 * (.5 + .5 * Math.sin(t * 2 - i * .8)) + energy * .5)})`);
     lx.globalCompositeOperation = "destination-in"; lx.fillStyle = wave; lx.fillRect(0, 0, W, H); lx.globalCompositeOperation = "lighter";
     const gl = lx.createRadialGradient(x + THINK[0] * w, y + THINK[1] * h, 0, x + THINK[0] * w, y + THINK[1] * h, w * .34); gl.addColorStop(0, `rgba(255,160,70,${.3 + energy * .35})`); gl.addColorStop(1, "rgba(255,138,31,0)"); lx.fillStyle = gl; lx.fillRect(0, 0, W, H);
@@ -51,7 +51,7 @@ const MIND = (() => {
       lx.strokeStyle = e.col; lx.lineWidth = Math.max(.6 * dpr, e.w * lw * .8); lx.beginPath(); pts.forEach((q, i) => lx[i ? "lineTo" : "moveTo"](x + q[0] * w, y + q[1] * h)); lx.stroke();
     }
     gx.globalCompositeOperation = "copy"; gx.drawImage(layer, 0, 0, glow.width, glow.height); lx.globalAlpha = .6 + energy * .35; lx.drawImage(glow, 0, 0, W, H);
-    lx.globalCompositeOperation = "destination-in"; lx.globalAlpha = 1; lx.drawImage(still.face, x, y, w, h);   // nothing shows past her outline
+    lx.globalCompositeOperation = "destination-in"; lx.globalAlpha = 1; lx.drawImage(kept.face, x, y, w, h);   // nothing shows past her outline
   }
   /* ---------- Changing from one to the other ----------
      mix runs from 0 (the brain) to 1 (her face). On the way up, the brain spins faster and faster and lurches twice as it tries to change, its lines
@@ -97,13 +97,15 @@ const MIND = (() => {
       e.pts.forEach((p, i) => { const q = rot(rot(p, -t * .9 - spun * .5, t * .55), ay, ax), k = rot(p, -t * .6 - spun * .5, t * .35), x = cx + q[0] * R * big, y = cy - q[1] * R * big; tx[i ? "lineTo" : "moveTo"](x + (px + (THINK[0] + k[0] * .75) * pw - x) * up, y + (py + (THINK[1] - k[1] * .42) * ph - y) * up); }); tx.stroke();
     }
   }
+  const SIZE = .29;   // the brain's radius at rest, as a share of the canvas. It grows to full size on the way to becoming her face
+  const rot = (p, a, b) => { const x = p[0] * Math.cos(a) + p[2] * Math.sin(a), z = p[2] * Math.cos(a) - p[0] * Math.sin(a); return [x, p[1] * Math.cos(b) - z * Math.sin(b), p[1] * Math.sin(b) + z * Math.cos(b)]; };
   let mix = null, done = null;   // done: who to tell when she's finished changing
   let W = 0, H = 0, step = 0, seen = true, boost = 0, energy = 0, clock = 0, last = 0, running = false;
   function draw(t){
     const dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr); if (!w || !h) return;
     if (w !== W || h !== H){ W = canvas.width = w; H = canvas.height = h; glow.width = Math.ceil(W / 7); glow.height = Math.ceil(H / 7); }
     const visual = S.look === "visual", want = visual ? 1 : 0; if (visual && !portrait.src) portrait.src = "icons/gaby-visual.webp";
-    if (mix === null || REDUCED) mix = want;
+    if (mix === null || still()){ if (mix !== null && mix !== want) setTimeout(WEB.start, 0); mix = want; }
     else if (mix !== want){
       const to = mix + (visual ? step / TURN[0] : -step / TURN[1]);
       mix = visual && !portrait.complete ? Math.min(to, Math.max(mix, .29)) : Math.min(1, Math.max(0, to));   // until her portrait has loaded, the brain keeps spinning
@@ -111,40 +113,38 @@ const MIND = (() => {
     }
     const m = mix, moving = m > 0 && m < 1; if (!moving && done){ const f = done; done = null; setTimeout(f, 0); }
     const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .43, lw = Math.min(W, H) / 560, ay = t * .16 + spun, ax = .38 + Math.sin(t * .23) * .1;
-    const rot = (p, a, b) => { const x = p[0] * Math.cos(a) + p[2] * Math.sin(a), z = p[2] * Math.cos(a) - p[0] * Math.sin(a); return [x, p[1] * Math.cos(b) - z * Math.sin(b), p[1] * Math.sin(b) + z * Math.cos(b)]; };
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
     const ready = portrait.naturalWidth > 0, face = ready ? ease(m, .86, .14) : 0, skin = ready ? ease(m, .76, .24) : 0, flare = moving ? ease(m, .05, .25) * (1 - ease(m, .6, .3)) * .25 : 0;
+    if (!m){ if (plain()) brain(ctx, cx, cy, Math.min(W, H) * .48, 2); return; }   // in Advanced the background draws the brain
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * (.5 + m * .62)); g.addColorStop(0, `rgba(255,216,170,${Math.min(1, .45 + energy * .4 + flare)})`); g.addColorStop(.3, `rgba(255,138,31,${.15 + energy * .2 + flare * .5})`); g.addColorStop(1, "rgba(255,120,20,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const ph = R * 2.1 * (1 + energy * .012), pw = ph * (ready ? portrait.naturalWidth / portrait.naturalHeight : ASPECT), px = cx - pw / 2 + Math.sin(t * .4) * R * .015, py = cy - ph / 2 + Math.sin(t * .9) * R * .012;
     if (skin){   // her portrait comes up underneath the light
       prepare(Math.round(R * 2.1 * portrait.naturalWidth / portrait.naturalHeight), Math.round(R * 2.1), dpr, lw);
-      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = skin * SEEN; ctx.drawImage(still.face, px, py, pw, ph); ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = skin * SEEN; ctx.drawImage(kept.face, px, py, pw, ph); ctx.globalCompositeOperation = "lighter";
     }
-    if (!m) for (const e of els){
-      const pts = e.pts.map(p => rot(e.core ? rot(p, -t * .9 - spun * .5, t * .55) : p, ay, ax)), depth = pts[pts.length >> 1][2];
-      ctx.globalAlpha = Math.min(1, e.a * (e.core ? 1 : .3 + .7 * (depth + 1) / 2) * (.66 + energy * .5) * (.82 + .18 * Math.sin(t * e.fl + e.ph)));
-      ctx.strokeStyle = e.col; ctx.lineWidth = Math.max(.55 * dpr, e.w * lw); ctx.beginPath(); pts.forEach((q, i) => ctx[i ? "lineTo" : "moveTo"](cx + q[0] * R, cy - q[1] * R)); ctx.stroke();
-    }
-    if (m && face < 1){ change(t, m, cx, cy, R, lw, dpr, rot, ay, ax, px, py, pw, ph); ctx.globalAlpha = 1 - face; ctx.drawImage(trail, 0, 0); }
+    if (m && face < 1){ change(t, m, cx, cy, R / .43 * (SIZE + (.43 - SIZE) * ease(m, 0, .3)), lw, dpr, rot, ay, ax, px, py, pw, ph); ctx.globalAlpha = 1 - face; ctx.drawImage(trail, 0, 0); }
     if (face < 1){ gx.globalCompositeOperation = "copy"; gx.drawImage(canvas, 0, 0, glow.width, glow.height); ctx.globalAlpha = (.7 + energy * .4) * (1 - face); ctx.drawImage(glow, 0, 0, W, H); }
     if (face){ weave(t, px, py, pw, ph, dpr, lw, rot); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = face; ctx.drawImage(layer, 0, 0); }
     if ((!m || face === 1) && trail.width){ trail.width = trail.height = 0; threads = null; }
   }
   function frame(ms){
-    if (document.hidden || !seen){ running = false; return; }
-    const dt = Math.min(.1, (ms - (last || ms)) / 1000); last = ms; step = dt; boost *= .97; if (VOICE.speaking) boost = Math.max(boost, .55 + .35 * Math.sin(ms / 130) * Math.sin(ms / 310)); energy += (boost - energy) * .1; clock += dt * (1 + energy * 2); draw(clock);
-    if (REDUCED) running = false; else requestAnimationFrame(frame);
+    if (still()) boost = energy = 0;
+    if (document.hidden){ running = false; return; }
+    const dt = Math.min(.1, (ms - (last || ms)) / 1000); last = ms; step = dt; boost *= .97; if (VOICE.speaking) boost = Math.max(boost, .55 + .35 * Math.sin(ms / 130) * Math.sin(ms / 310)); energy += (boost - energy) * .1; clock += dt * (1 + energy * 2); if (seen) draw(clock);
+    if (still()) running = false; else requestAnimationFrame(frame);
   }
   // She rests while she's scrolled out of sight, and the greeting catches up when she's back
   new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was){ if (S.user) renderHome(); start(); } }).observe(canvas);
   const start = () => { if (!running){ running = true; last = step = 0; if (seen) draw(clock); requestAnimationFrame(frame); } };
   document.addEventListener("visibilitychange", start); addEventListener("resize", start);
-  return { start, settled:fn => { done = fn; start(); }, kick:() => { boost = 1; start(); } };
+  /* The brain at rest, drawn into the background */
+  function brain(g, cx, cy, R, thin = 1){
+    if (mix) return; const t = clock, ay = t * .16 + spun, ax = .38 + Math.sin(t * .23) * .1;
+    for (const [i, e] of els.entries()){ if (!e.core && i % thin) continue;   // a small one has room for fewer threads
+      const pts = e.pts.map(p => rot(e.core ? rot(p, -t * .9 - spun * .5, t * .55) : p, ay, ax)), depth = pts[pts.length >> 1][2];
+      g.globalAlpha = Math.min(1, e.a * (e.core ? 1 : .3 + .7 * (depth + 1) / 2) * (thin > 1 ? 2.6 : 1) * (1.15 + energy * .5) * (.82 + .18 * Math.sin(t * e.fl + e.ph)));
+      g.strokeStyle = e.col; const big = thin > 1 && e.core ? 1.7 : 1; g.lineWidth = Math.max(thin > 1 ? 1.1 : .8, e.w * R / 125); g.beginPath(); pts.forEach((q, i) => g[i ? "lineTo" : "moveTo"](cx + q[0] * R * big, cy - q[1] * R * big)); g.stroke();
+    }
+  }
+  return { SIZE, brain, energy:() => energy, start, settled:fn => { done = fn; start(); }, kick:() => { boost = 1; start(); } };
 })();
-function drawStars(){
-  const c = $("#stars"), W = Math.max(screen.width, innerWidth), H = Math.max(screen.height, innerHeight), dpr = Math.min(devicePixelRatio || 1, 2); let seed = 20261225;
-  const r = () => (seed = seed * 16807 % 2147483647) / 2147483647; c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px";
-  const x = c.getContext("2d"); x.scale(dpr, dpr);
-  for (let i = Math.round(W * H / 5200); i--;){ const px = r() * W, py = r() * H; x.fillStyle = `rgba(${r() < .2 ? "255,196,140" : "205,218,245"},${.12 + r() * .3})`; x.beginPath(); x.arc(px, py, r() > .9 ? 1 : .6, 0, 7); x.fill(); }
-}
-drawStars();

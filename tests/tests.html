@@ -180,6 +180,18 @@ document.querySelector("#app").onload = async e => {
       $("#doc [data-close]").click(); ok("Preview: closing goes back to the record", !$("#doc").open && $("#rec").open, "");
       $("#rec-cl").click(); ok("Preview: the cover letter", $("#doc-h").textContent === "Cover Letter" && $("#doc .sheet").textContent.includes("Sincerely,"), $("#doc").textContent);
       $("#rec").close(); $("#rec").dispatchEvent(new win.Event("close"));   /* browsers hold this event back in a hidden frame */ ok("Preview: closes with its record", !$("#doc").open, ""); }
+    { const doc = win.document, $ = s => doc.querySelector(s), pic = () => $("#scene").toDataURL() + $("#mind").toDataURL(), nap = ms => new Promise(r => setTimeout(r, ms)), was = S.motion;
+      $("#open-set").click(); $('[data-motion="static"]').click(); await nap(60); const a = pic(); await nap(300); ok("Static: the background holds still", pic() === a && doc.documentElement.classList.contains("still"), "");
+      eq("Static: the button shows it's on, and it stays on this computer", [$('[data-motion="static"]').getAttribute("aria-pressed"), $('[data-motion="dynamic"]').getAttribute("aria-pressed"), S.motion], ["true", "false", "static"]);
+      $('[data-motion="dynamic"]').click(); ok("Dynamic: turns movement back on", S.motion === "dynamic" && !doc.documentElement.classList.contains("still"), ""); $("#set").close(); S.motion = was; }
+    { const doc = win.document, $ = s => doc.querySelector(s), was = S.version, home = win.location.hash;
+      $("#open-set").click(); $('[data-version="normal"]').click();
+      ok("Normal: no forest and nothing moves", win.getComputedStyle($("#scene")).display === "none" && doc.documentElement.classList.contains("still"), "");
+      ok("Normal: her brain is in the corner and opens the chat", win.getComputedStyle($("#orbit")).position === "fixed" && $("#orbit").parentElement === doc.body && !!$("#orbit #ask"), "");
+      eq("Normal: Home has a tile for each section", [...doc.querySelectorAll("#plain-home .big-tile a")].map(a => a.getAttribute("href")), ["#rig", "#resume", "#match", "#tracker"]);
+      $('[data-version="advanced"]').click();
+      ok("Advanced: the forest comes back", win.getComputedStyle($("#scene")).display !== "none" && $("#orbit").parentElement.id === "view-home" && !doc.documentElement.classList.contains("normal"), ""); $("#set").close(); S.version = was; }
+    { const errs = []; win.addEventListener("error", e => errs.push(e.message)); await new Promise(r => setTimeout(r, 400)); eq("Nothing breaks while the animations run", errs, []); }
     const words = win.document.body.cloneNode(true); words.querySelectorAll("#chat-log .me").forEach(x => x.remove());
     ok("The name is always written G.A.B.Y., except in the words you say", !/\bGABY\b(?!_)|\bGaby\b/.test(words.textContent.replace(/Hey Gaby|" ?Gaby"/g, "").replace(/\bGABY_TEST\b/g, "").replace(/\/\*[\s\S]*?\*\//g, "")), "");
     eq("Commands work with the name typed any way", ["G.A.B.Y., go home", "G.A.B.Y. what's next?", "Gaby, go home"].map(say), [["go", "home"], ["next", null], ["go", "home"]].map(x => x.map(v => v ?? undefined)));

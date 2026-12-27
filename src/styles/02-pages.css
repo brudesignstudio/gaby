@@ -115,7 +115,7 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
 .view:not(.home){min-height:calc(100dvh - var(--top,68px));scroll-margin-top:var(--top,68px)}
 .orbit{position:relative;display:grid;place-items:center;justify-self:center;width:min(100%,76dvh);aspect-ratio:1}
 .floats a{position:absolute;display:grid;gap:1px;padding:11px 16px;border:1px solid var(--line-2);border-radius:14px;background:rgba(67,43,28,.9);color:var(--ink);text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:drift 11s ease-in-out infinite;transition:border-color .18s,background .18s}
-.floats b{font:650 16px/1.25 var(--display)}.floats small{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.floats b{font:650 16px/1.25 var(--display)}
 .floats a:hover,.floats a:focus-visible{background:var(--soft);border-color:var(--orange);animation-play-state:paused}
 .floats a[aria-current]{border-color:var(--orange)}
 .floats a:nth-child(1){left:-2%;top:3%}.floats a:nth-child(2){right:-2%;top:6%;animation-delay:-3s;animation-duration:13s}
@@ -123,7 +123,7 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
 @keyframes drift{0%,100%{transform:translate(0,0)}25%{transform:translate(9px,-10px)}50%{transform:translate(2px,-17px)}75%{transform:translate(-8px,-7px)}}
 .new .floats{display:none}
 @media (max-width:900px){.orbit{width:min(100%,46dvh);margin-block:14px 18px}
-  .floats a{padding:8px 13px}.floats small{display:none}.floats a:nth-child(1){top:-3%}.floats a:nth-child(2){top:-1%}.floats a:nth-child(3){bottom:-4%}.floats a:nth-child(4){bottom:-6%}}
+  .floats a{padding:8px 13px}.floats a:nth-child(1){top:-3%}.floats a:nth-child(2){top:-1%}.floats a:nth-child(3){bottom:-4%}.floats a:nth-child(4){bottom:-6%}}
 @media (max-width:900px){.floats a:nth-child(odd){left:2%}.floats a:nth-child(even){right:3%}}
 
 /* Clear buttons */

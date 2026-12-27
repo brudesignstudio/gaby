@@ -4,8 +4,8 @@
 const TOUR = { on:false, run:0, i:0, paused:false };
 const isDemoName = n => /^demo$/i.test(String(n).trim());
 function enterDemo(){
-  const sound = { ...S.sound }, ai = S.llm, look = S.look; hush();
-  DEMO = true; MEM.clear(); loadAll(); S.sound = sound; S.llm = ai; S.look = look; FILTER = FIND = ""; $("#app-find").value = "";
+  const sound = { ...S.sound }, ai = S.llm, look = S.look, motion = S.motion, version = S.version; hush();
+  DEMO = true; MEM.clear(); loadAll(); S.sound = sound; S.llm = ai; S.look = look; S.motion = motion; S.version = version; FILTER = FIND = ""; $("#app-find").value = "";
   $("#alerts").innerHTML = ""; $("#toast").classList.remove("show"); $$("dialog[open]").forEach(d => d.close()); $("#demo-exit").hidden = false;
 }
 function openDemo(){
@@ -27,13 +27,13 @@ const DEMO_REPLY = () => `Company: Harborlight Construction\nJob title: Healthca
 const pasteTo = (sel, v) => { $(sel).value = v; $(sel).dispatchEvent(new InputEvent("input", { bubbles:true, inputType:"insertFromPaste" })); };
 const STEPS = [
   { view:"home", say:"Hi, I'm G.A.B.Y. This is Maya's desk. She's made up, and nothing you do here is saved. Let me show you how I help you land a job." },
-  { view:"home", say:"My four sections float around me. Pick one and it opens right below. Scroll back up to the top of any page and here I am again." },
+  { view:"home", get say(){ return plain() ? "My four sections are the big boxes down this page, and they're always in the bar at the top. I'm in the corner whenever you need me." : "My four sections float around me. Pick one and it opens right below. Scroll back up to the top of any page and here I am again."; } },
   { view:"resume", el:"#cv-drop", say:"It starts with your resume. Upload a PDF or Word file and I'll read all of it. You can add other documents too." },
   { view:"resume", el:"#contact", say:"These details go at the top of your resumes. I keep your name and contact details out of what goes to your AI." },
   { view:"rig", el:".unsure", say:"Not sure what to go after? Your AI can read your resume, ask you a few questions, and suggest your three strongest directions." },
   { id:"search", view:"rig", el:"#rig-form", say:"To find jobs, give me the role, the industry and the location. One button takes them to your AI.", act:async live => {
     const want = { ...S.rig }; S.rig = structuredClone(SHAPES.rig); renderRig();
-    for (const [k, sel] of Object.entries(RIG_IN)) for (let n = 2; n <= want[k].length + 1; n += 2){ if (!live()) return; $(sel).value = S.rig[k] = want[k].slice(0, n); await rest(REDUCED ? 0 : 35); }
+    for (const [k, sel] of Object.entries(RIG_IN)) for (let n = 2; n <= want[k].length + 1; n += 2){ if (!live()) return; $(sel).value = S.rig[k] = want[k].slice(0, n); await rest(still() ? 0 : 35); }
   } },
   { id:"answer", view:"rig", el:"#r-out", say:"Paste the answer back. It stays there so you can edit it. I fix the quotes, the parentheses, and the capital ANDs and ORs. Then you can search LinkedIn, Indeed or ZipRecruiter.", act:async live => {
     const messy = "Sure! Here's your search:\n(Construction Project Manager or “Project Manager” or “Senior Project Manager”) and (“healthcare construction” or “ICRA” or “tenant improvement”) and (Tampa or “St. Petersburg” or Florida)";
@@ -50,6 +50,7 @@ const STEPS = [
   { view:"tracker", say:"Once you're interviewing, keep your contacts and appointments here. Add the date to your calendar, then have your AI prepare your screening questions.", act:async () => { openApp(S.apps.find(x => x.company.startsWith("Alder")).id); spotlight($("#kit")); } },
   { view:"home", say:"Can't remember where you saw a name? Click me and type it. I'll search every job, contact and note, and you can give me commands here too.", act:async live => { await rest(900); if (!live()) return; openChat(false); $("#tour").classList.add("right"); await rest(900); if (live()) ask("Dana"); } },
   { view:"home", el:"#set-sound", say:"You can turn my voice and voice commands on or off. With commands on, just say: G.A.B.Y., what's next?", act:async () => { openSettings(); spotlight($("#set-sound")); } },
+  { view:"home", el:"#set-version", say:"I come in two versions. Advanced has the glowing forest, and Normal is plain and simple. In Advanced, you can also pick Static so nothing moves.", act:async () => { openSettings(); spotlight($("#set-version")); } },
   { view:"home", el:"#set-backup", say:"Save a backup here. It's one small file that brings everything back if this browser's memory gets wiped, and I'll remind you every 45 minutes and each time you apply. On a computer with Chrome or Edge, your resumes, cover letters and backups can all go in one folder.", act:async () => { openSettings(); spotlight($("#set-backup")); } },
   { view:"home", say:"That's the tour. Look around Maya's desk as long as you like, or exit the demo and sign in with your own name." }
 ];

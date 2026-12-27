@@ -76,7 +76,7 @@ function useLetter(how){
 /* What goes into an application's record */
 const letterToSend = () => S.job.cover && !isOwnPrompt(S.job.letter) ? readLetter(S.job.letter).text : "";
 $("#j-cover").addEventListener("change", e => { S.job.cover = e.target.checked; save("job"); paintCover(); });
-$("#cover-go").addEventListener("click", () => { $("#cover").scrollIntoView({ block:"start", behavior:REDUCED ? "auto" : "smooth" }); $("#cl-open").focus({ preventScroll:true }); });
+$("#cover-go").addEventListener("click", () => { $("#cover").scrollIntoView({ block:"start", behavior:still() ? "auto" : "smooth" }); $("#cl-open").focus({ preventScroll:true }); });
 handOff($("#cl-open"), { ready:jobReady, prompt:coverPrompt });
 $("#cl-copy").addEventListener("click", () => copyPrompt(jobReady, coverPrompt));
 $("#cl-paste").addEventListener("click", () => pasteInto($("#j-letter")));

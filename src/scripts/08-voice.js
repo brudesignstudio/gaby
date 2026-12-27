@@ -145,7 +145,7 @@ function parseCommand(heard){
   return named ? cmd("unknown", t) : null;
 }
 const go = view => { if (location.hash.slice(1) !== view) history.pushState(null, "", "#" + view); show(); };
-function spotlight(el){ $$(".spot").forEach(x => x.classList.remove("spot")); if (!el) return; el.classList.add("spot"); el.scrollIntoView({ block:TOUR.on ? "start" : "center", behavior:REDUCED || TOUR.on ? "auto" : "smooth" }); }
+function spotlight(el){ $$(".spot").forEach(x => x.classList.remove("spot")); if (!el) return; el.classList.add("spot"); el.scrollIntoView({ block:TOUR.on ? "start" : "center", behavior:still() || TOUR.on ? "auto" : "smooth" }); }
 /* Browsers usually want a real click before opening a tab. If this one does, the button gets lit up instead. */
 function voiceOpen(link, view, what){
   go(view); const h = link.handOff; if (h && !h.ready()) return;

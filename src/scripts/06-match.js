@@ -54,7 +54,7 @@ function useReply(how){
   if (!j.company.trim()) j.company = r.company; if (!j.title.trim()) j.title = r.title;
   putResume(); if (fresh) j.appId = ""; else if (app){ app.scores = cleanScores(j.result); save("apps"); }
   save("job"); renderJobIn(); renderMatch(fresh); if (!fresh) return; if (!TOUR.on) say(scoreWords(j.result));
-  $("#j-result").scrollIntoView({ block:"nearest", behavior:REDUCED ? "auto" : "smooth" });
+  $("#j-result").scrollIntoView({ block:"nearest", behavior:still() ? "auto" : "smooth" });
 }
 
 function dial(n, label, why, ok){

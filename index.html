@@ -24,8 +24,8 @@
 /* G.A.B.Y.'s colors: navy blue ground, orange for anything to act on, warm brown for whatever is raised or secondary. The surfaces are glass (03-glass.css).
    Resumes stay on white paper. */
 :root{
-  --bg:#0A1630; --surface:rgba(255,255,255,.08); --raised:rgba(236,190,148,.2); --field:rgba(5,11,28,.46); --inset:rgba(255,255,255,.055); --ink:#F8F5F0; --muted:#C3CADB; --line:rgba(255,255,255,.12); --line-2:rgba(255,255,255,.24);
-  --tint:rgba(17,30,66,.52); --rim:inset 0 1px 1px rgba(255,255,255,.12),inset 0 -8px 22px rgba(255,255,255,.025); --drop:0 14px 40px rgba(2,6,18,.3);
+  --bg:#0A1630; --surface:rgba(255,255,255,.08); --raised:rgba(236,190,148,.2); --field:rgba(5,11,28,.36); --inset:rgba(255,255,255,.055); --ink:#F8F5F0; --muted:#C3CADB; --line:rgba(255,255,255,.12); --line-2:rgba(255,255,255,.24);
+  --tint:rgba(17,30,66,.37); --rim:inset 0 1px 1px rgba(255,255,255,.12),inset 0 -8px 22px rgba(255,255,255,.025); --drop:0 14px 40px rgba(2,6,18,.3);
   --orange:#FF8A1F; --orange-hi:#FFA24D; --on-orange:#221003; --soft:rgba(255,150,60,.17); --tan:#F0BE8C; --brown:#C48A58;
   --display:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif; --body:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   color-scheme:dark;
@@ -44,7 +44,6 @@ a{color:var(--tan)}
 ::selection{background:var(--orange);color:var(--on-orange)}
 :focus-visible{outline:2px solid var(--tan);outline-offset:2px}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#stars{position:fixed;inset:0;pointer-events:none;z-index:-1}
 
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:28px;padding:12px max(20px,calc((100% - 1140px)/2));background:var(--bg);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-family:var(--display);font-size:18px}
@@ -121,7 +120,8 @@ dialog[open]{display:grid;gap:18px;align-content:start}
 #toast .link{color:#8A4310}
 #alerts{position:fixed;right:20px;bottom:20px;z-index:15;width:min(360px,calc(100vw - 40px))}
 .alert{display:grid;gap:10px;background:var(--raised);border:1px solid var(--orange);border-radius:16px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Static, from Settings or the device's own reduce-motion setting */
+.still *,.still *::before,.still *::after{transition:none!important;animation:none!important}
 /* Home */
 .home{min-height:calc(100dvh - 68px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center;padding-block:24px 48px}
 .home-words{display:grid;gap:20px}
@@ -239,7 +239,7 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
 .view:not(.home){min-height:calc(100dvh - var(--top,68px));scroll-margin-top:var(--top,68px)}
 .orbit{position:relative;display:grid;place-items:center;justify-self:center;width:min(100%,76dvh);aspect-ratio:1}
 .floats a{position:absolute;display:grid;gap:1px;padding:11px 16px;border:1px solid var(--line-2);border-radius:14px;background:rgba(67,43,28,.9);color:var(--ink);text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:drift 11s ease-in-out infinite;transition:border-color .18s,background .18s}
-.floats b{font:650 16px/1.25 var(--display)}.floats small{color:var(--muted);font-size:13.5px;white-space:nowrap}
+.floats b{font:650 16px/1.25 var(--display)}
 .floats a:hover,.floats a:focus-visible{background:var(--soft);border-color:var(--orange);animation-play-state:paused}
 .floats a[aria-current]{border-color:var(--orange)}
 .floats a:nth-child(1){left:-2%;top:3%}.floats a:nth-child(2){right:-2%;top:6%;animation-delay:-3s;animation-duration:13s}
@@ -247,7 +247,7 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
 @keyframes drift{0%,100%{transform:translate(0,0)}25%{transform:translate(9px,-10px)}50%{transform:translate(2px,-17px)}75%{transform:translate(-8px,-7px)}}
 .new .floats{display:none}
 @media (max-width:900px){.orbit{width:min(100%,46dvh);margin-block:14px 18px}
-  .floats a{padding:8px 13px}.floats small{display:none}.floats a:nth-child(1){top:-3%}.floats a:nth-child(2){top:-1%}.floats a:nth-child(3){bottom:-4%}.floats a:nth-child(4){bottom:-6%}}
+  .floats a{padding:8px 13px}.floats a:nth-child(1){top:-3%}.floats a:nth-child(2){top:-1%}.floats a:nth-child(3){bottom:-4%}.floats a:nth-child(4){bottom:-6%}}
 @media (max-width:900px){.floats a:nth-child(odd){left:2%}.floats a:nth-child(even){right:3%}}
 
 /* Clear buttons */
@@ -354,11 +354,10 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
 @media (max-width:620px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px}.tile b{font-size:24px}
   .day .days{grid-column:2}.day .post{grid-column:2;grid-row:2}.day .app-main{grid-row:1/span 2}.day .app-tag{grid-column:1/-1;grid-row:3}}
 /* ---------- Liquid glass ----------
-   One material for every surface: a see-through navy tint, the landscape blurred behind it, and a rim that catches light from the top left.
+   One material for every surface: a see-through navy tint, her web of light blurred behind it, and a rim that catches light from the top left.
    The bigger rules live here. Glass never sits on glass: things inside a glass surface get a plain lighter or darker fill (--inset, --field).
    Windows (dialogs) don't blur by themselves, because messages are pinned to the screen from inside them. Their backdrop does the blurring instead. */
 #scene{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-2;pointer-events:none}
-#stars{mask-image:linear-gradient(#000 20%,transparent 46%);-webkit-mask-image:linear-gradient(#000 20%,transparent 46%)}
 
 .panel,.tile,.day ul,.col,#chat,.floats a,#ask span,#tour,.alert,#toast,.top::before,.seg,.pill{
   background:linear-gradient(150deg,rgba(255,255,255,.11),rgba(255,255,255,.025) 42%,rgba(255,255,255,.05)),var(--tint);
@@ -375,13 +374,12 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
 /* The bar floats free of the edges, and the page slides underneath it */
 .top{background:none;border:0;padding:20px max(34px,calc((100% - 1112px)/2)) 12px}
 .top::before,.top::after{content:"";position:absolute;inset:10px max(14px,calc((100% - 1152px)/2)) 2px;border-radius:99px}
-.top::before{z-index:-1;--tint:rgba(12,22,50,.5);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:var(--lens,) blur(9px) saturate(180%)}
+.top::before{z-index:-1;--tint:rgba(12,22,50,.35);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:var(--lens,) blur(9px) saturate(180%)}
 .brand{font-size:17px}.brand img{width:40px;height:40px}
 .tabs a{display:inline-flex;align-items:center;gap:7px;border-radius:99px;font-weight:500;padding:8px 15px;transition:background .2s,color .2s}
 .tabs a:hover{background:rgba(255,255,255,.08)}
 .tabs a[aria-current]{background:rgba(255,255,255,.19);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 .5px rgba(255,255,255,.12)}
 .ico{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.tabs [aria-current] .ico{color:var(--orange-hi)}
 
 /* Buttons are capsules */
 .btn,.pill{border-radius:99px}
@@ -401,7 +399,7 @@ input:not([type=checkbox],[type=radio],[type=file]),textarea,select{border-color
 input:hover,textarea:hover,select:hover{border-color:rgba(255,255,255,.34)}
 input:focus,textarea:focus,select:focus{border-color:var(--orange);outline:3px solid rgba(255,138,31,.28)}
 select option{background:#14244B;color:var(--ink)}
-.finder input{border-radius:99px;padding-inline:18px;background:rgba(6,13,32,.55)}
+.finder input{border-radius:99px;padding-inline:18px;background:rgba(6,13,32,.4)}
 .boolean{border-color:rgba(255,255,255,.16);border-radius:16px}
 .drop{border-color:rgba(255,255,255,.28);border-radius:18px;background:rgba(255,255,255,.035)}
 .note,.verdict{border-radius:16px}.clear{border-radius:50%}
@@ -417,31 +415,29 @@ select option{background:#14244B;color:var(--ink)}
 .pay input[type=checkbox]:checked{border-color:var(--orange);background:var(--orange)}.pay input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid var(--on-orange);border-width:0 2px 2px 0;rotate:42deg;translate:0 -1px}
 
 /* Windows */
-dialog{padding:26px;border:0;border-radius:30px;background:linear-gradient(155deg,rgba(255,255,255,.11),rgba(255,255,255,.02) 38%),rgba(20,33,68,.72);box-shadow:var(--rim),inset 0 0 0 1px rgba(255,255,255,.13),0 40px 110px rgba(0,0,0,.55);scrollbar-width:thin}
+dialog{padding:26px;border:0;border-radius:30px;background:linear-gradient(155deg,rgba(255,255,255,.11),rgba(255,255,255,.02) 38%),rgba(20,33,68,.57);box-shadow:var(--rim),inset 0 0 0 1px rgba(255,255,255,.13),0 40px 110px rgba(0,0,0,.55);scrollbar-width:thin}
 dialog::backdrop{background:rgba(5,10,26,.5);-webkit-backdrop-filter:blur(30px) saturate(150%);backdrop-filter:blur(30px) saturate(150%)}
 dialog[open]:not(:modal){background:#17264D}
 dialog[open]:modal{animation:rise .28s cubic-bezier(.2,.9,.3,1)}
 @keyframes rise{from{opacity:0}}   /* no movement: a moving window would drag the messages pinned inside it */
-#doc .panel-h{margin-inline:-26px;padding-inline:26px;background:rgba(23,38,77,.78);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#doc .panel-h{margin-inline:-26px;padding-inline:26px;background:rgba(23,38,77,.63);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .sheet{border-radius:8px;box-shadow:0 10px 34px rgba(0,0,0,.32)}
 .picks label{border-color:rgba(255,255,255,.14);border-radius:18px;background:var(--inset)}
 
 /* Things that float over the page need a deeper tint to stay readable */
-#chat,#tour,.alert{--tint:rgba(17,29,62,.74)}
+#chat,#tour,.alert{--tint:rgba(17,29,62,.59)}
 #chat{border-radius:30px}.alert{border-radius:24px}
-#toast{--tint:rgba(32,48,92,.95);color:var(--ink);border-radius:99px;padding:12px 20px}#toast .link{color:var(--orange-hi)}
+#toast{--tint:rgba(32,48,92,.8);color:var(--ink);border-radius:99px;padding:12px 20px}#toast .link{color:var(--orange-hi)}
 .tip{background:#F4F1EC;border-radius:10px}
 .tries button{border-color:rgba(255,255,255,.2)!important}
 #chat-log>.me{border-radius:20px 20px 6px 20px}
 
 /* Home */
 .home h1,h1{letter-spacing:-.035em}.home h1{font-weight:700}
-.floats a{--tint:rgba(18,30,64,.34);grid-template-columns:auto auto;gap:1px 12px;align-items:center;padding:12px 18px 12px 12px;border-radius:24px;-webkit-backdrop-filter:blur(8px) saturate(170%);backdrop-filter:var(--lens,) blur(5px) saturate(170%)}
+.floats a{--tint:rgba(18,30,64,.19);padding:13px 22px;border-radius:24px;-webkit-backdrop-filter:blur(8px) saturate(170%);backdrop-filter:var(--lens,) blur(5px) saturate(170%)}
 .floats a:hover,.floats a:focus-visible{background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.07)),var(--tint)}
-.app-ico{grid-row:1/span 2;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;color:#fff;background:linear-gradient(170deg,var(--a),var(--b));box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.28)}
-.app-ico .ico{width:24px;height:24px}
-.floats a:nth-child(1){--a:#4C82E8;--b:#1F479F}.floats a:nth-child(2){--a:#C48A58;--b:#6E4325}.floats a:nth-child(3){--a:#FF9A3C;--b:#D85F06}.floats a:nth-child(4){--a:#6A7FAE;--b:#2C3B66}
-#ask span{--tint:rgba(18,30,64,.4);padding:9px 18px;-webkit-backdrop-filter:blur(8px);backdrop-filter:var(--lens,) blur(4px) saturate(170%)}
+#set-version .seg,#set-motion .seg{margin:0;justify-self:start}#set-version .seg button,#set-motion .seg button{min-width:110px}
+#ask span{--tint:rgba(18,30,64,.25);padding:10px 20px;font-size:15px;-webkit-backdrop-filter:blur(8px);backdrop-filter:var(--lens,) blur(4px) saturate(170%)}
 
 /* Applications: the counts */
 .tile{border:0;border-radius:22px;padding:15px 16px 14px;gap:3px;transition:transform .22s cubic-bezier(.2,.9,.3,1.2)}
@@ -488,15 +484,15 @@ dialog[open]:modal{animation:rise .28s cubic-bezier(.2,.9,.3,1)}
 .col{border:0;border-radius:22px;padding:14px 7px 7px}.col.over{background:linear-gradient(150deg,rgba(255,176,105,.3),rgba(255,138,31,.1)),var(--tint)}
 .col .app{border:0;border-radius:16px;padding:10px;background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}.col .app:hover{background:rgba(255,255,255,.14)}
 
-@media (max-width:1080px){.dash{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.w-next{grid-column:1}.ups{grid-template-columns:minmax(0,1fr)}.tabs .ico{display:none}}
+@media (max-width:1080px){.dash{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.w-next{grid-column:1}.ups{grid-template-columns:minmax(0,1fr)}}
 /* Phones and tablets: the pages move to a glass bar at the bottom, in reach of a thumb */
 @media (max-width:900px){
   .top{padding:14px 22px 8px;flex-wrap:nowrap}.top::before,.top::after{inset:6px 8px 0;border-radius:28px}
   .tabs{position:fixed;left:12px;right:12px;bottom:12px;width:auto;max-width:520px;margin-inline:auto;padding:5px;gap:2px;border-radius:99px;overflow:visible;
-    background:linear-gradient(150deg,rgba(255,255,255,.13),rgba(255,255,255,.04)),rgba(14,25,55,.62);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--rim),inset 0 0 0 1px rgba(255,255,255,.14),0 12px 36px rgba(0,0,0,.4)}
-  .tabs a{flex:1;min-width:0;display:grid;justify-items:center;gap:2px;padding:7px 2px 6px;font-size:11.5px;font-weight:600}.tabs .ico{display:block;width:22px;height:22px}
+    background:linear-gradient(150deg,rgba(255,255,255,.13),rgba(255,255,255,.04)),rgba(14,25,55,.47);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--rim),inset 0 0 0 1px rgba(255,255,255,.14),0 12px 36px rgba(0,0,0,.4)}
+  .tabs a{flex:1 1 auto;min-width:0;justify-content:center;padding:13px 6px;font-size:14px;font-weight:600}
   .view{padding-bottom:120px}#ask{inset:9% 9% 17%}#toast{bottom:92px}#alerts{bottom:88px}
-  .floats a{padding:8px 14px 8px 8px;gap:9px;border-radius:19px}.app-ico{grid-row:1;width:32px;height:32px;border-radius:9px}.app-ico .ico{width:19px;height:19px}
+  .floats a{padding:10px 16px;border-radius:19px}
 }
 @media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr)}.dash .panel{grid-column:1;grid-row:auto}.w-next{order:-1}.w-reply{grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:center}.w-reply .w-h{grid-column:1/-1}.cal :is(.d,button){max-width:44px}}
 @media (max-width:620px){
@@ -507,19 +503,94 @@ dialog[open]:modal{animation:rise .28s cubic-bezier(.2,.9,.3,1)}
 /* No blur in this browser, or the person asked their device for less see-through: solid surfaces */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--tint:#13224A}dialog{background:#17264D}#chat,#tour,.alert,#toast,.floats a,#ask span,.top::before{--tint:#13224A}.tabs{background-color:#13224A}}
 @media (prefers-reduced-transparency:reduce){:root,#chat,#tour,.alert,#toast,.floats a,#ask span,.top::before{--tint:#13224A}dialog{background:#17264D}#doc .panel-h{background:#17264D}}
+/* ---------- The Normal version (Settings, Version) ----------
+   Laid out the way Apple's own site is: a slim bar, one big centered headline, then large flat tiles two across. G.A.B.Y.'s colors, no glass, nothing moving.
+   Everything here sits under .normal on <html>, so Advanced never sees it. */
+#plain-home,#hero-art,#foot{display:none}
+.normal{--card:#14234A;--card-2:#1D2F60;--cream:#F5F1EA;--cocoa:#38241A;--tint:var(--card);--rim:0 0 #0000;--drop:0 0 #0000;--field:#0C1836;--inset:var(--card-2)}
+.normal #scene,.normal #set-motion,.normal .floats{display:none}
+
+/* Flat surfaces in place of glass */
+.normal .panel,.normal .tile,.normal .day ul,.normal .col{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:18px}
+.normal #chat,.normal #tour,.normal .alert,.normal #toast{background:var(--card-2);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 12px 44px rgba(0,0,0,.4)}
+.normal :is(.panel,.tile,.day ul,.col,.btn,.seg,.pill:not(#mic-pill))::before,.normal :is(#chat,#tour,.alert)::before,.normal .top::after{display:none}
+.normal .tile:hover{background:var(--card-2);transform:none}.normal .tile[aria-pressed=true]{background:var(--cocoa)}.normal .col.over{background:var(--cocoa)}
+.normal .col .app{background:var(--card-2);box-shadow:none}.normal .mono,.normal .ups .date{background:var(--card-2);box-shadow:none}
+.normal .seg{background:var(--field)}.normal .seg button[aria-pressed=true]{background:var(--cream);color:#0A1630;box-shadow:none}
+.normal .bar{background:var(--orange)}.normal .drop,.normal .picks label{background:none}.normal .picks label:has(:checked){background:var(--cocoa)}
+.normal dialog{background:var(--card);box-shadow:none;border-radius:20px}.normal dialog::backdrop{background:rgba(4,9,22,.72);-webkit-backdrop-filter:none;backdrop-filter:none}
+.normal #doc .panel-h{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}.normal :is(.meet,.contact,.hits li,.person){background:var(--card-2)}
+@media (min-width:701px){.normal .person{background:none}}
+.normal input:not([type=checkbox],[type=radio],[type=file]),.normal textarea,.normal select{box-shadow:none}
+
+/* Buttons: a filled capsule, or an outlined one */
+.normal .btn{font-weight:500}.normal .btn:active{transform:none}
+.normal .btn.primary{background:var(--orange);box-shadow:none}.normal .btn.primary:hover{background:var(--orange-hi)}
+.normal .btn:not(.primary,.quiet){background:none;border-color:var(--orange);color:var(--orange-hi);box-shadow:none}.normal .btn:not(.primary,.quiet):hover{background:var(--orange);color:var(--on-orange)}
+
+/* The bar */
+.normal .top{gap:20px;min-height:48px;padding:0 max(22px,calc((100% - 1024px)/2))}
+.normal .top::before{inset:0;border-radius:0;background:rgba(10,22,48,.82);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:none}
+.normal .brand{font-size:15px;gap:7px}.normal .brand img{width:32px;height:32px}.normal .brand-words small{display:none}
+.normal .tabs{gap:14px}.normal .tabs a{padding:12px 10px;font-size:13.5px;font-weight:400;color:rgba(248,245,240,.82)}
+.normal .tabs a:hover{background:none;color:#fff}.normal .tabs a[aria-current]{background:none;box-shadow:none;color:var(--orange-hi);font-weight:600}
+.normal .pill{min-height:30px;font-size:13px}.normal .gear{min-height:44px}.normal .gear span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* Headings on every page */
+.normal h1{font-size:clamp(36px,5vw,56px);font-weight:600;letter-spacing:-.022em;line-height:1.07}
+.normal .view:not(.home){padding-top:64px;max-width:1064px}.normal .view.wide{max-width:1560px}
+.normal .head{justify-items:center;text-align:center;gap:12px;margin-bottom:48px}.normal .head p{font-size:21px;line-height:1.38}
+.normal #view-tracker .head{flex-direction:column;gap:22px}
+
+/* Home: the headline tile, then four more */
+.normal .home{display:block;max-width:none;min-height:0;padding:0 0 12px}
+.normal .home-words{justify-items:center;align-content:start;gap:12px;padding:62px 22px 0;background:var(--card);text-align:center;overflow:hidden}
+.normal .home h1{font-size:clamp(40px,5.6vw,64px);font-weight:600}.normal .home .lede{font-size:clamp(20px,2.2vw,26px);line-height:1.25;color:var(--ink);max-width:32em;text-wrap:balance}
+.normal #home-next{padding:10px 0 62px}.normal .home .row{justify-content:center;gap:14px}.normal .home .btn{min-height:44px;padding-inline:22px;font-size:17px}
+.normal #name-form{justify-items:center;width:min(100%,420px);padding:14px 0 72px}.normal #name-form .row{width:100%}.normal .acro{margin:0}
+.normal:has(.new) .home-words{min-height:calc(100dvh - 130px);align-content:center;padding-top:20px}
+.normal #hero-art:not(:empty){display:block;width:min(100%,980px)}
+.weeks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(8px,2vw,24px);align-items:end}
+.weeks li{display:grid;gap:8px;justify-items:center;font-size:14px;color:var(--muted)}.weeks b{font:600 clamp(18px,2.4vw,28px)/1 var(--display);color:var(--ink)}
+.weeks i{display:block;width:100%;height:var(--h);border-radius:14px 14px 0 0;background:var(--brown);order:3}.weeks li:last-child i{background:var(--orange)}
+.weeks-cap{padding-bottom:22px;color:var(--muted);font-size:15px}
+.normal #plain-home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 12px 0}.normal .new #plain-home{display:none}
+.big-tile{--sub:var(--muted);display:grid;grid-template-rows:auto auto auto minmax(0,1fr);justify-items:center;gap:8px;height:580px;padding:52px 24px 0;background:var(--card);color:var(--ink);text-align:center;overflow:hidden}
+.big-tile h2{font-size:40px;font-weight:600;line-height:1.1;letter-spacing:-.02em}.big-tile>p{font-size:20px;line-height:1.25;color:var(--sub)}.big-tile>.btn{margin:12px 0 34px}
+.big-tile.cream{background:var(--cream);color:#0A1630;--sub:#47526B}.big-tile.cocoa{background:var(--cocoa);--sub:#E3CDB8}
+.pic{width:min(100%,440px);min-height:0}
+.pic-list{display:grid;align-content:start;border-radius:18px;background:#fff;color:#0A1630;text-align:left;font-size:16px}.pic-list li{display:flex;justify-content:space-between;gap:18px;padding:15px 20px}.pic-list li+li{border-top:1px solid #E6E0D6}.pic-list b{font-weight:600}.pic-list span{color:#47526B;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pic-list li.code{display:block;font:13.5px/1.6 var(--mono);color:#47526B}.pic-list .code div{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.pic-paper{height:100%;padding:34px 34px 0;border-radius:6px 6px 0 0;background:#fff;color:#22262E;text-align:left;font:11.5px/1.55 Georgia,"Times New Roman",serif;overflow:hidden}.pic-paper b{display:block;font-size:21px;line-height:1.3;color:#0A1630}.pic-paper p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pic-paper p.h{margin-top:8px;font-weight:700;color:#0A1630}
+.pic-paper u{display:block;height:9px;margin-top:13px;border-radius:9px;background:#E3E5EA}
+.pic-rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-content:center;padding-bottom:40px}.pic-rings li{display:grid;gap:12px;justify-items:center;align-content:start;font-size:16px;color:var(--muted)}.pic-rings .ring b{font-size:26px;color:var(--ink)}.pic-rings .ring{width:min(100%,124px)}
+.pic-bars{display:grid;align-content:start;gap:11px;text-align:left;font-size:16px}.pic-bars li{display:grid;grid-template-columns:118px minmax(0,1fr) 24px;gap:14px;align-items:center}.pic-bars i{height:20px;width:max(4px,var(--n));border-radius:5px;background:var(--orange)}.pic-bars li:is(.s-rejected,.s-filled) i{background:var(--brown)}.pic-bars b{text-align:right;font-variant-numeric:tabular-nums}
+.normal #foot{display:block;padding:20px max(22px,calc((100% - 1024px)/2)) 96px;background:var(--card);color:var(--muted);font-size:13px}
+#foot nav{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}#foot a{color:var(--ink);text-decoration:none;padding-block:6px}#foot a:hover{text-decoration:underline}
+.normal .new #foot nav{display:none}
+
+/* Ask G.A.B.Y.: her brain, small, in the corner */
+.normal .orbit{position:fixed;z-index:10;right:20px;bottom:20px;display:block;width:182px;height:60px;margin:0;aspect-ratio:auto;border-radius:99px;background:var(--card-2);box-shadow:0 0 0 1px rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.4)}
+.normal .orbit:hover{background:#263B74}.normal .new .orbit{display:none}
+.normal #mind{position:absolute;left:6px;top:5px;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,rgba(255,150,60,.6),rgba(255,120,30,.2) 45%,rgba(255,120,30,0) 70%)}
+.normal #ask{inset:0;border-radius:99px;place-items:center end;padding-right:20px}.normal #ask span{padding:0;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;font-size:16px;font-weight:600}.normal #ask span::before{display:none}
+.normal .chatting .orbit{box-shadow:0 0 0 2px var(--orange)}.normal #alerts{bottom:94px}
+@media (min-width:901px){.normal #chat,.normal #chat.side{left:auto;right:20px;bottom:94px;width:min(420px,42vw);top:max(calc(var(--top,48px) + 12px),calc(100dvh - 760px));border-radius:20px}.normal #tour.right{right:auto;left:20px}}
+@media (max-width:900px){
+  .normal .top{padding:0 16px}.normal .tabs{gap:2px;padding:4px;background:var(--card-2);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 8px 26px rgba(0,0,0,.4)}.normal .tabs a{padding:13px 6px;font-size:14px;font-weight:500}
+  .normal .orbit{right:14px;bottom:76px;width:60px}.normal #ask span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .normal #toast{bottom:148px}.normal #alerts{bottom:148px}.normal .view:not(.home){padding:40px 16px 60px}.normal #foot{padding-bottom:150px}.normal .head{margin-bottom:32px}.normal .head p{font-size:19px}
+}
+@media (max-width:734px){.normal #plain-home{grid-template-columns:minmax(0,1fr)}.big-tile{height:520px;padding-top:44px}.big-tile h2{font-size:34px}.weeks li:nth-child(-n+3){display:none}.weeks{grid-template-columns:repeat(5,minmax(0,1fr))}.normal .home-words{padding-top:48px}.normal #home-next{padding-bottom:44px}}
 </style>
 </head>
 <body>
-<canvas id="scene" aria-hidden="true"></canvas><canvas id="stars" aria-hidden="true"></canvas>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lenses"></defs>
-  <symbol id="i-rig" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5.1 5.1"/></symbol>
-  <symbol id="i-resume" viewBox="0 0 24 24"><path d="M6.5 3h7.2L19 8.3V19a2 2 0 0 1-2 2H6.500a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM13.500 3.200V8.500h5.300M8.200 12.800h7M8.200 16.500h4.500"/></symbol>
-  <symbol id="i-match" viewBox="0 0 24 24"><path d="M20.500 10.200A8.700 8.700 0 1 1 16 4.300M8.300 11.500l3.500 3.500 8.700-9.300"/></symbol>
-  <symbol id="i-tracker" viewBox="0 0 24 24"><rect x="3" y="7.500" width="18" height="12.500" rx="2.500"/><path d="M8.500 7.500V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.500M3 12.500c5.500 2.700 12.500 2.700 18 0"/></symbol></svg>
+<canvas id="scene" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lenses"></defs></svg>
 <header class="top" id="top">
   <a class="brand" href="#home" aria-label="G.A.B.Y., Get A Better Yield. Home"><img src="icons/logo.png?v=4" width="44" height="44" alt=""><span class="brand-words"><b>G.A.B.Y.</b><small><i>G</i>et <i>A</i> <i>B</i>etter <i>Y</i>ield</small></span></a>
   <nav class="tabs" aria-label="Pages">
-    <a href="#rig"><svg class="ico" aria-hidden="true"><use href="#i-rig"/></svg><span>RIG</span></a><a href="#resume"><svg class="ico" aria-hidden="true"><use href="#i-resume"/></svg><span>My Resume</span></a><a href="#match"><svg class="ico" aria-hidden="true"><use href="#i-match"/></svg><span>Job Match</span></a><a href="#tracker"><svg class="ico" aria-hidden="true"><use href="#i-tracker"/></svg><span>Applications</span></a>
+    <a href="#rig">RIG</a><a href="#resume">My Resume</a><a href="#match">Job Match</a><a href="#tracker">Applications</a>
   </nav>
   <div class="top-end"><button type="button" class="pill" id="mic-pill" aria-label="Voice commands are on. Turn them off" hidden>Listening</button><button type="button" class="pill" id="talk-pill" hidden>Click to hear me</button><button type="button" class="pill plain" id="demo-exit" hidden>Exit demo</button>
   <button type="button" class="btn quiet gear" id="open-set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><span>Settings</span></button></div>
@@ -537,15 +608,17 @@ dialog[open]:modal{animation:rise .28s cubic-bezier(.2,.9,.3,1)}
       <p class="hint">Everything you type stays in this browser. Type Demo to try it with sample data, or <button type="button" class="link" id="home-restore">restore a backup</button>.</p>
     </form>
     <div id="home-next" hidden></div>
+    <div id="hero-art"></div>
   </div>
+  <div id="plain-home"></div>
   <div class="orbit" id="orbit">
     <canvas id="mind" aria-hidden="true"></canvas>
     <button type="button" id="ask" aria-label="Ask G.A.B.Y. Opens the chat"><span>Ask G.A.B.Y.</span></button>
     <nav class="floats" aria-label="Sections">
-      <a href="#rig"><span class="app-ico"><svg class="ico" aria-hidden="true"><use href="#i-rig"/></svg></span><b>RIG</b><small>Find the jobs</small></a>
-      <a href="#resume"><span class="app-ico"><svg class="ico" aria-hidden="true"><use href="#i-resume"/></svg></span><b>My Resume</b><small>What you bring</small></a>
-      <a href="#match"><span class="app-ico"><svg class="ico" aria-hidden="true"><use href="#i-match"/></svg></span><b>Job Match</b><small>Is it worth applying?</small></a>
-      <a href="#tracker"><span class="app-ico"><svg class="ico" aria-hidden="true"><use href="#i-tracker"/></svg></span><b>Applications</b><small>Where they stand</small></a>
+      <a href="#rig"><b>RIG</b></a>
+      <a href="#resume"><b>My Resume</b></a>
+      <a href="#match"><b>Job Match</b></a>
+      <a href="#tracker"><b>Applications</b></a>
     </nav>
   </div>
 </section>
@@ -649,6 +722,7 @@ dialog[open]:modal{animation:rise .28s cubic-bezier(.2,.9,.3,1)}
   <div id="app-list"></div>
 </section>
 </main>
+<footer id="foot"><p>Everything you type stays in this browser.</p><nav aria-label="Footer"><a href="#home">Home</a><a href="#rig">RIG</a><a href="#resume">My Resume</a><a href="#match">Job Match</a><a href="#tracker">Applications</a></nav></footer>
 
 <section id="chat" role="dialog" aria-label="Chat with G.A.B.Y." hidden>
   <div class="chat-h"><b>Ask G.A.B.Y.</b><button type="button" class="btn quiet" id="chat-voice" aria-label="G.A.B.Y.'s voice" aria-pressed="true">Voice on</button><button type="button" class="btn quiet" id="chat-x">Close</button></div>
@@ -667,6 +741,10 @@ dialog[open]:modal{animation:rise .28s cubic-bezier(.2,.9,.3,1)}
 <dialog id="set" aria-labelledby="set-h">
   <div class="panel-h"><h2 id="set-h">Settings</h2><button type="button" class="btn quiet" data-close>Close</button></div>
   <section><h3>Your AI</h3><p class="hint">Every action button opens this one.</p><div class="picks" id="set-llm" role="radiogroup" aria-label="Your AI"></div></section>
+  <section id="set-version"><h3>Version</h3><p class="hint">Advanced has the glowing brain and forest. Normal has a plain background and nothing moves.</p>
+    <div class="seg" role="group" aria-label="Version"><button type="button" data-version="advanced" aria-pressed="true">Advanced</button><button type="button" data-version="normal" aria-pressed="false">Normal</button></div></section>
+  <section id="set-motion"><h3>Movement</h3><p class="hint">Dynamic keeps light moving through the forest. Static holds everything still, for when movement is distracting.</p>
+    <div class="seg" role="group" aria-label="Movement"><button type="button" data-motion="dynamic" aria-pressed="true">Dynamic</button><button type="button" data-motion="static" aria-pressed="false">Static</button></div></section>
   <section id="set-sound"><h3>Voice</h3>
     <label class="check"><input type="checkbox" id="snd-voice"> G.A.B.Y. talks out loud</label>
     <label class="check"><input type="checkbox" id="snd-mic"> Voice commands</label>
@@ -712,6 +790,10 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const REDUCED = matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* The Normal version: plain background, no forest, nothing moving (09-plain.js). Advanced is the default */
+const plain = () => S.version === "normal";
+/* Static in Settings: nothing moves. Until the person picks, their device's own reduce-motion setting decides. */
+const still = () => plain() || (S.motion ? S.motion === "static" : REDUCED);
 let DEMO = new URLSearchParams(location.search).has("demo");   // Sample data, held in memory only. Signing in as "Demo" also turns it on.
 const KEY = "gaby.";
 /* iPhone and iPad. An iPad calls itself a Mac, but no Mac has a touch screen. */
@@ -721,7 +803,7 @@ const IOS_SAFARI = IOS && !HOME_APP && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA
 
 /* Every saved thing and its empty shape. Loading always goes through these, so an old or damaged backup can't break a page. */
 const SHAPES = {
-  user: "", llm: "chatgpt", look: "brain", appView: "list",
+  user: "", llm: "chatgpt", look: "brain", appView: "list", motion: "", version: "advanced",
   cv: { file:"", text:"", extra:"", name:"", email:"", phone:"", city:"", link:"", auth:"US Citizen" },
   rig: { role:"", industry:"", location:"", bool:"", answer:"" },
   job: { company:"", title:"", url:"", about:"", jd:"", result:null, resume:"", checks:"", reply:"", appId:"", cover:false, letter:"", letterKey:"" },
@@ -1367,7 +1449,7 @@ function useLetter(how){
 /* What goes into an application's record */
 const letterToSend = () => S.job.cover && !isOwnPrompt(S.job.letter) ? readLetter(S.job.letter).text : "";
 $("#j-cover").addEventListener("change", e => { S.job.cover = e.target.checked; save("job"); paintCover(); });
-$("#cover-go").addEventListener("click", () => { $("#cover").scrollIntoView({ block:"start", behavior:REDUCED ? "auto" : "smooth" }); $("#cl-open").focus({ preventScroll:true }); });
+$("#cover-go").addEventListener("click", () => { $("#cover").scrollIntoView({ block:"start", behavior:still() ? "auto" : "smooth" }); $("#cl-open").focus({ preventScroll:true }); });
 handOff($("#cl-open"), { ready:jobReady, prompt:coverPrompt });
 $("#cl-copy").addEventListener("click", () => copyPrompt(jobReady, coverPrompt));
 $("#cl-paste").addEventListener("click", () => pasteInto($("#j-letter")));
@@ -1429,7 +1511,7 @@ function useReply(how){
   if (!j.company.trim()) j.company = r.company; if (!j.title.trim()) j.title = r.title;
   putResume(); if (fresh) j.appId = ""; else if (app){ app.scores = cleanScores(j.result); save("apps"); }
   save("job"); renderJobIn(); renderMatch(fresh); if (!fresh) return; if (!TOUR.on) say(scoreWords(j.result));
-  $("#j-result").scrollIntoView({ block:"nearest", behavior:REDUCED ? "auto" : "smooth" });
+  $("#j-result").scrollIntoView({ block:"nearest", behavior:still() ? "auto" : "smooth" });
 }
 
 function dial(n, label, why, ok){
@@ -2128,7 +2210,7 @@ $("#bk-dir").addEventListener("click", chooseFolder);
 /* ---------- Settings: which AI, backups, the daily reminder, restore ----------
    A backup is every saved thing as gzipped JSON, named like 122526-backup.gaby. Backups are never replaced or deleted. */
 const setDlg = $("#set"), GZIP = "CompressionStream" in window;
-const DATA = Object.keys(SHAPES).filter(k => !["backup", "sound", "look", "appView"].includes(k));   // the reminder, voice, mic, how she looks and list or board belong to this computer, not the backup
+const DATA = Object.keys(SHAPES).filter(k => !["backup", "sound", "look", "appView", "motion", "version"].includes(k));   // the reminder, voice, mic, how she looks, list or board, movement and version belong to this computer, not the backup
 const bkName = (d = new Date()) => [d.getMonth() + 1, d.getDate(), d.getFullYear() % 100].map(n => String(n).padStart(2, "0")).join("") + "-backup.gaby";
 
 async function backupBlob(at = Date.now()){
@@ -2148,6 +2230,8 @@ const fmtWhen = t => new Date(t).toLocaleString("en-US", { weekday:"short", mont
 function renderSettings(){
   const b = S.backup;
   $("#set-llm").innerHTML = Object.entries(LLMS).map(([id, x]) => `<label><input type="radio" name="llm" value="${id}"${llm() === x ? " checked" : ""}><b>${x.name}</b><small>${x.by}</small></label>`).join("");
+  $$("#set-version [data-version]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.version === "normal") === plain()));
+  $$("#set-motion [data-motion]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.motion === "static") === still()));
   $("#bk-last").textContent = b.lastAt ? `Last saved ${fmtWhen(b.lastAt)}${b.changedAt > b.lastAt ? ". You've made changes since." : ". Everything is backed up."}` : "You haven't saved one yet.";
   $("#bk-dir").hidden = !BK_FOLDERS; $("#bk-dir").textContent = DIR ? "Change folder" : "Set up my folder";
   $("#bk-where").textContent = DIR ? `Everything goes in “${DIR.name}”. Your browser may ask you to allow it again after you reopen G.A.B.Y.`
@@ -2163,6 +2247,8 @@ function openDialog(d){ if (d.open) return; TOUR.on ? d.show() : d.showModal(); 
 $("#open-set").addEventListener("click", openSettings);
 function setLook(look){ S.look = look; save("look"); MIND.kick(); }
 $("#set-llm").addEventListener("change", e => { S.llm = e.target.value; save("llm"); applyLLM(); renderMatch(); toast(`Prompts now open in ${llm().name}`); });
+function applyMotion(){ document.documentElement.classList.toggle("still", still()); WEB.start(); MIND.start(); }
+$("#set-motion").addEventListener("click", e => { const b = e.target.closest("[data-motion]"); if (!b) return; S.motion = b.dataset.motion; save("motion", true); applyMotion(); renderSettings(); });
 $("#bk-save").addEventListener("click", () => saveBackup(false));
 $("#set-name").addEventListener("change", e => { const n = e.target.value.trim(); if (isDemoName(n) && !DEMO) return openDemo(); S.user = n; save("user"); renderHome(); });
 
@@ -2397,7 +2483,7 @@ function parseCommand(heard){
   return named ? cmd("unknown", t) : null;
 }
 const go = view => { if (location.hash.slice(1) !== view) history.pushState(null, "", "#" + view); show(); };
-function spotlight(el){ $$(".spot").forEach(x => x.classList.remove("spot")); if (!el) return; el.classList.add("spot"); el.scrollIntoView({ block:TOUR.on ? "start" : "center", behavior:REDUCED || TOUR.on ? "auto" : "smooth" }); }
+function spotlight(el){ $$(".spot").forEach(x => x.classList.remove("spot")); if (!el) return; el.classList.add("spot"); el.scrollIntoView({ block:TOUR.on ? "start" : "center", behavior:still() || TOUR.on ? "auto" : "smooth" }); }
 /* Browsers usually want a real click before opening a tab. If this one does, the button gets lit up instead. */
 function voiceOpen(link, view, what){
   go(view); const h = link.handOff; if (h && !h.ready()) return;
@@ -2634,7 +2720,7 @@ function demoApps(){
       meets:(j.meets || []).map(([kind, n, time, mins, where, id]) => cleanMeet({ id:id || "", kind, date:workday(n), time, mins, where })) });
   }).reverse();
 }
-/* ---------- G.A.B.Y.'s mind: a sphere of light in the colors of her portrait. With the easter egg on (08-chat.js),
+/* ---------- G.A.B.Y.'s mind. At rest it's drawn into the background, where the forest grows out of it (09-scene.js). With the easter egg on (08-chat.js),
    her portrait shows instead, with the same light woven through her hair and head and never past her outline ---------- */
 const MIND = (() => {
   const canvas = $("#mind"), ctx = canvas.getContext("2d"), glow = document.createElement("canvas"), gx = glow.getContext("2d");
@@ -2664,18 +2750,18 @@ const MIND = (() => {
   { const b = Uint8Array.from(atob(LINES), c => c.charCodeAt(0)); let i = 0; const at = () => { const v = (b[i] << 8 | b[i + 1]) / 65535; i += 2; return v; };
     while (i < b.length){ const onFace = b[i] >> 6, n = b[i++] & 63; woven.push({ onFace, col:["rgb(255,138,31)", "rgb(255,170,90)", "rgb(214,122,60)", "rgb(255,205,150)"][Math.floor(Math.random() * 4)], pts:Array.from({ length:n }, () => [at(), at()]) }); } }
   // The portrait and the lines along her hair hold still, so they're drawn once per size and reused every frame
-  const still = { h:0, face:document.createElement("canvas"), hair:document.createElement("canvas") };
+  const kept = { h:0, face:document.createElement("canvas"), hair:document.createElement("canvas") };
   function prepare(w, h, dpr, lw){
-    if (still.h === h) return; still.h = h; for (const c of [still.face, still.hair]){ c.width = w; c.height = h; }
-    still.face.getContext("2d").drawImage(portrait, 0, 0, w, h);
-    const x = still.hair.getContext("2d"); x.globalCompositeOperation = "lighter"; x.lineCap = "round"; x.lineWidth = Math.max(.7 * dpr, 1.2 * lw);
+    if (kept.h === h) return; kept.h = h; for (const c of [kept.face, kept.hair]){ c.width = w; c.height = h; }
+    kept.face.getContext("2d").drawImage(portrait, 0, 0, w, h);
+    const x = kept.hair.getContext("2d"); x.globalCompositeOperation = "lighter"; x.lineCap = "round"; x.lineWidth = Math.max(.7 * dpr, 1.2 * lw);
     for (const l of woven){ x.globalAlpha = l.onFace ? .4 : .5; x.strokeStyle = l.col; x.beginPath(); l.pts.forEach((q, i) => x[i ? "lineTo" : "moveTo"](q[0] * w, q[1] * h)); x.stroke(); }
   }
   function weave(t, x, y, w, h, dpr, lw, rot){
     if (layer.width !== W || layer.height !== H){ layer.width = W; layer.height = H; }
     lx.globalCompositeOperation = "source-over"; lx.globalAlpha = 1; lx.clearRect(0, 0, W, H); lx.lineCap = "round";
     // Light runs outward along her own hair, stronger while she talks
-    lx.drawImage(still.hair, x, y, w, h); const wave = lx.createRadialGradient(x + THINK[0] * w, y + THINK[1] * h, 0, x + THINK[0] * w, y + THINK[1] * h, w * .9);
+    lx.drawImage(kept.hair, x, y, w, h); const wave = lx.createRadialGradient(x + THINK[0] * w, y + THINK[1] * h, 0, x + THINK[0] * w, y + THINK[1] * h, w * .9);
     for (let i = 0; i <= 12; i++) wave.addColorStop(i / 12, `rgba(0,0,0,${Math.min(1, .35 + .65 * (.5 + .5 * Math.sin(t * 2 - i * .8)) + energy * .5)})`);
     lx.globalCompositeOperation = "destination-in"; lx.fillStyle = wave; lx.fillRect(0, 0, W, H); lx.globalCompositeOperation = "lighter";
     const gl = lx.createRadialGradient(x + THINK[0] * w, y + THINK[1] * h, 0, x + THINK[0] * w, y + THINK[1] * h, w * .34); gl.addColorStop(0, `rgba(255,160,70,${.3 + energy * .35})`); gl.addColorStop(1, "rgba(255,138,31,0)"); lx.fillStyle = gl; lx.fillRect(0, 0, W, H);
@@ -2687,7 +2773,7 @@ const MIND = (() => {
       lx.strokeStyle = e.col; lx.lineWidth = Math.max(.6 * dpr, e.w * lw * .8); lx.beginPath(); pts.forEach((q, i) => lx[i ? "lineTo" : "moveTo"](x + q[0] * w, y + q[1] * h)); lx.stroke();
     }
     gx.globalCompositeOperation = "copy"; gx.drawImage(layer, 0, 0, glow.width, glow.height); lx.globalAlpha = .6 + energy * .35; lx.drawImage(glow, 0, 0, W, H);
-    lx.globalCompositeOperation = "destination-in"; lx.globalAlpha = 1; lx.drawImage(still.face, x, y, w, h);   // nothing shows past her outline
+    lx.globalCompositeOperation = "destination-in"; lx.globalAlpha = 1; lx.drawImage(kept.face, x, y, w, h);   // nothing shows past her outline
   }
   /* ---------- Changing from one to the other ----------
      mix runs from 0 (the brain) to 1 (her face). On the way up, the brain spins faster and faster and lurches twice as it tries to change, its lines
@@ -2733,13 +2819,15 @@ const MIND = (() => {
       e.pts.forEach((p, i) => { const q = rot(rot(p, -t * .9 - spun * .5, t * .55), ay, ax), k = rot(p, -t * .6 - spun * .5, t * .35), x = cx + q[0] * R * big, y = cy - q[1] * R * big; tx[i ? "lineTo" : "moveTo"](x + (px + (THINK[0] + k[0] * .75) * pw - x) * up, y + (py + (THINK[1] - k[1] * .42) * ph - y) * up); }); tx.stroke();
     }
   }
+  const SIZE = .29;   // the brain's radius at rest, as a share of the canvas. It grows to full size on the way to becoming her face
+  const rot = (p, a, b) => { const x = p[0] * Math.cos(a) + p[2] * Math.sin(a), z = p[2] * Math.cos(a) - p[0] * Math.sin(a); return [x, p[1] * Math.cos(b) - z * Math.sin(b), p[1] * Math.sin(b) + z * Math.cos(b)]; };
   let mix = null, done = null;   // done: who to tell when she's finished changing
   let W = 0, H = 0, step = 0, seen = true, boost = 0, energy = 0, clock = 0, last = 0, running = false;
   function draw(t){
     const dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr); if (!w || !h) return;
     if (w !== W || h !== H){ W = canvas.width = w; H = canvas.height = h; glow.width = Math.ceil(W / 7); glow.height = Math.ceil(H / 7); }
     const visual = S.look === "visual", want = visual ? 1 : 0; if (visual && !portrait.src) portrait.src = "icons/gaby-visual.webp";
-    if (mix === null || REDUCED) mix = want;
+    if (mix === null || still()){ if (mix !== null && mix !== want) setTimeout(WEB.start, 0); mix = want; }
     else if (mix !== want){
       const to = mix + (visual ? step / TURN[0] : -step / TURN[1]);
       mix = visual && !portrait.complete ? Math.min(to, Math.max(mix, .29)) : Math.min(1, Math.max(0, to));   // until her portrait has loaded, the brain keeps spinning
@@ -2747,74 +2835,188 @@ const MIND = (() => {
     }
     const m = mix, moving = m > 0 && m < 1; if (!moving && done){ const f = done; done = null; setTimeout(f, 0); }
     const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .43, lw = Math.min(W, H) / 560, ay = t * .16 + spun, ax = .38 + Math.sin(t * .23) * .1;
-    const rot = (p, a, b) => { const x = p[0] * Math.cos(a) + p[2] * Math.sin(a), z = p[2] * Math.cos(a) - p[0] * Math.sin(a); return [x, p[1] * Math.cos(b) - z * Math.sin(b), p[1] * Math.sin(b) + z * Math.cos(b)]; };
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
     const ready = portrait.naturalWidth > 0, face = ready ? ease(m, .86, .14) : 0, skin = ready ? ease(m, .76, .24) : 0, flare = moving ? ease(m, .05, .25) * (1 - ease(m, .6, .3)) * .25 : 0;
+    if (!m){ if (plain()) brain(ctx, cx, cy, Math.min(W, H) * .48, 2); return; }   // in Advanced the background draws the brain
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * (.5 + m * .62)); g.addColorStop(0, `rgba(255,216,170,${Math.min(1, .45 + energy * .4 + flare)})`); g.addColorStop(.3, `rgba(255,138,31,${.15 + energy * .2 + flare * .5})`); g.addColorStop(1, "rgba(255,120,20,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const ph = R * 2.1 * (1 + energy * .012), pw = ph * (ready ? portrait.naturalWidth / portrait.naturalHeight : ASPECT), px = cx - pw / 2 + Math.sin(t * .4) * R * .015, py = cy - ph / 2 + Math.sin(t * .9) * R * .012;
     if (skin){   // her portrait comes up underneath the light
       prepare(Math.round(R * 2.1 * portrait.naturalWidth / portrait.naturalHeight), Math.round(R * 2.1), dpr, lw);
-      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = skin * SEEN; ctx.drawImage(still.face, px, py, pw, ph); ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = skin * SEEN; ctx.drawImage(kept.face, px, py, pw, ph); ctx.globalCompositeOperation = "lighter";
     }
-    if (!m) for (const e of els){
-      const pts = e.pts.map(p => rot(e.core ? rot(p, -t * .9 - spun * .5, t * .55) : p, ay, ax)), depth = pts[pts.length >> 1][2];
-      ctx.globalAlpha = Math.min(1, e.a * (e.core ? 1 : .3 + .7 * (depth + 1) / 2) * (.66 + energy * .5) * (.82 + .18 * Math.sin(t * e.fl + e.ph)));
-      ctx.strokeStyle = e.col; ctx.lineWidth = Math.max(.55 * dpr, e.w * lw); ctx.beginPath(); pts.forEach((q, i) => ctx[i ? "lineTo" : "moveTo"](cx + q[0] * R, cy - q[1] * R)); ctx.stroke();
-    }
-    if (m && face < 1){ change(t, m, cx, cy, R, lw, dpr, rot, ay, ax, px, py, pw, ph); ctx.globalAlpha = 1 - face; ctx.drawImage(trail, 0, 0); }
+    if (m && face < 1){ change(t, m, cx, cy, R / .43 * (SIZE + (.43 - SIZE) * ease(m, 0, .3)), lw, dpr, rot, ay, ax, px, py, pw, ph); ctx.globalAlpha = 1 - face; ctx.drawImage(trail, 0, 0); }
     if (face < 1){ gx.globalCompositeOperation = "copy"; gx.drawImage(canvas, 0, 0, glow.width, glow.height); ctx.globalAlpha = (.7 + energy * .4) * (1 - face); ctx.drawImage(glow, 0, 0, W, H); }
     if (face){ weave(t, px, py, pw, ph, dpr, lw, rot); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = face; ctx.drawImage(layer, 0, 0); }
     if ((!m || face === 1) && trail.width){ trail.width = trail.height = 0; threads = null; }
   }
   function frame(ms){
-    if (document.hidden || !seen){ running = false; return; }
-    const dt = Math.min(.1, (ms - (last || ms)) / 1000); last = ms; step = dt; boost *= .97; if (VOICE.speaking) boost = Math.max(boost, .55 + .35 * Math.sin(ms / 130) * Math.sin(ms / 310)); energy += (boost - energy) * .1; clock += dt * (1 + energy * 2); draw(clock);
-    if (REDUCED) running = false; else requestAnimationFrame(frame);
+    if (still()) boost = energy = 0;
+    if (document.hidden){ running = false; return; }
+    const dt = Math.min(.1, (ms - (last || ms)) / 1000); last = ms; step = dt; boost *= .97; if (VOICE.speaking) boost = Math.max(boost, .55 + .35 * Math.sin(ms / 130) * Math.sin(ms / 310)); energy += (boost - energy) * .1; clock += dt * (1 + energy * 2); if (seen) draw(clock);
+    if (still()) running = false; else requestAnimationFrame(frame);
   }
   // She rests while she's scrolled out of sight, and the greeting catches up when she's back
   new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was){ if (S.user) renderHome(); start(); } }).observe(canvas);
   const start = () => { if (!running){ running = true; last = step = 0; if (seen) draw(clock); requestAnimationFrame(frame); } };
   document.addEventListener("visibilitychange", start); addEventListener("resize", start);
-  return { start, settled:fn => { done = fn; start(); }, kick:() => { boost = 1; start(); } };
+  /* The brain at rest, drawn into the background */
+  function brain(g, cx, cy, R, thin = 1){
+    if (mix) return; const t = clock, ay = t * .16 + spun, ax = .38 + Math.sin(t * .23) * .1;
+    for (const [i, e] of els.entries()){ if (!e.core && i % thin) continue;   // a small one has room for fewer threads
+      const pts = e.pts.map(p => rot(e.core ? rot(p, -t * .9 - spun * .5, t * .55) : p, ay, ax)), depth = pts[pts.length >> 1][2];
+      g.globalAlpha = Math.min(1, e.a * (e.core ? 1 : .3 + .7 * (depth + 1) / 2) * (thin > 1 ? 2.6 : 1) * (1.15 + energy * .5) * (.82 + .18 * Math.sin(t * e.fl + e.ph)));
+      g.strokeStyle = e.col; const big = thin > 1 && e.core ? 1.7 : 1; g.lineWidth = Math.max(thin > 1 ? 1.1 : .8, e.w * R / 125); g.beginPath(); pts.forEach((q, i) => g[i ? "lineTo" : "moveTo"](cx + q[0] * R * big, cy - q[1] * R * big)); g.stroke();
+    }
+  }
+  return { SIZE, brain, energy:() => energy, start, settled:fn => { done = fn; start(); }, kick:() => { boost = 1; start(); } };
 })();
-function drawStars(){
-  const c = $("#stars"), W = Math.max(screen.width, innerWidth), H = Math.max(screen.height, innerHeight), dpr = Math.min(devicePixelRatio || 1, 2); let seed = 20261225;
-  const r = () => (seed = seed * 16807 % 2147483647) / 2147483647; c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px";
-  const x = c.getContext("2d"); x.scale(dpr, dpr);
-  for (let i = Math.round(W * H / 5200); i--;){ const px = r() * W, py = r() * H; x.fillStyle = `rgba(${r() < .2 ? "255,196,140" : "205,218,245"},${.12 + r() * .3})`; x.beginPath(); x.arc(px, py, r() > .9 ? 1 : .6, 0, 7); x.fill(); }
+/* ---------- The Normal version: plain color, big tiles, no forest. Its pictures are the person's own numbers and words ---------- */
+const PLAIN = {
+  hero(){
+    if (!S.apps.length) return "";
+    const now = weekStart(today()), weeks = Array.from({ length:8 }, (_, i) => { const w = shift(now, -7 * (7 - i)); return { w, n:S.apps.filter(a => weekStart(a.date) === w).length }; }), top = Math.max(1, ...weeks.map(x => x.n)), day = w => fromISO(w).toLocaleDateString("en-US", { month:"short", day:"numeric" });
+    return `<p class="weeks-cap">Applications per week</p><ol class="weeks">${weeks.map((x, i) => `<li><b>${x.n}</b><span>${i === 7 ? "This week" : day(x.w)}</span><i style="--h:${6 + x.n / top * 190}px"></i></li>`).join("")}</ol>`;
+  },
+  rig(){
+    const r = S.rig, row = (k, v) => `<li><b>${k}</b><span>${esc(v || "Not set yet")}</span></li>`;
+    return `<ul class="pic pic-list">${row("Role", r.role)}${row("Industry", r.industry)}${row("Location", r.location)}${r.bool ? `<li class="code"><div>${esc(r.bool)}</div></li>` : ""}</ul>`;
+  },
+  resume(){
+    const lines = S.cv.text.split("\n").map(l => l.trim()).filter(Boolean).slice(0, 26), name = S.cv.name || S.user;
+    return `<div class="pic pic-paper" aria-hidden="true"><b>${esc(name)}</b>${lines.length ? lines.filter(l => l.toLowerCase() !== name.toLowerCase()).map(l => `<p${l.length < 40 && l === l.toUpperCase() && /[A-Z]/.test(l) ? ' class="h"' : ""}>${esc(l)}</p>`).join("") : [62, 100, 94, 88, 40, 100, 96, 72, 90].map(w => `<u style="width:${w}%"></u>`).join("")}</div>`;
+  },
+  match(){
+    const r = S.job.result, C = 2 * Math.PI * 50;
+    return `<ul class="pic pic-rings">${SCORES.map(([k, n]) => `<li><div class="ring"><svg viewBox="0 0 118 118" aria-hidden="true"><circle cx="59" cy="59" r="50"/>${r?.[k] ? `<circle class="arc" cx="59" cy="59" r="50" stroke-dasharray="${r[k] / 100 * C} ${C}"/>` : ""}</svg><b>${r ? r[k] + "%" : `<span class="sr">No score yet</span>`}</b></div>${n}</li>`).join("")}</ul>`;
+  },
+  tracker(){
+    const n = Object.keys(STAGES).map(k => [k, S.apps.filter(a => a.stage === k).length]), top = Math.max(1, ...n.map(x => x[1]));
+    return `<ul class="pic pic-bars">${n.map(([k, c]) => `<li class="s-${k}"><span>${STAGES[k]}</span><i style="--n:${c / top * 100}%"></i><b>${c}</b></li>`).join("")}</ul>`;
+  }
+};
+function renderPlain(){
+  const on = plain() && !!S.user, job = S.job.result && [S.job.title, S.job.company].filter(Boolean).join(" at "), live = S.apps.filter(a => INTERVIEWING.includes(a.stage)).length;
+  const tile = (to, name, line, label, tone) => `<section class="big-tile ${tone}"><h2>${name}</h2><p>${esc(line)}</p><a class="btn primary" href="#${to}">${label}</a>${PLAIN[to]()}</section>`;
+  $("#hero-art").innerHTML = on ? PLAIN.hero() : "";
+  $("#plain-home").innerHTML = on ? tile("rig", "RIG", "Find the jobs worth your time.", "Find jobs", "cream") + tile("resume", "My Resume", "Upload it once. Use it for every job.", "Open my resume", "cocoa")
+    + tile("match", "Job Match", job || "See if it's worth applying.", "Score a job", "") + tile("tracker", "Applications", S.apps.length ? `${plural(S.apps.length, "application")}, ${live} in interviews.` : "Every job in one place.", "See my applications", "cream") : "";
 }
-drawStars();
-/* ---------- The night valley behind the glass, and the glass that bends it ----------
-   Glass only looks like glass with something behind it. The ridges are drawn once, the same every time, and only again if the window's width changes. */
-function drawScene(){
-  const c = $("#scene"), W = innerWidth, H = Math.max(c.offsetHeight, innerHeight), dpr = Math.min(devicePixelRatio || 1, 1.5), g = c.getContext("2d");
-  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  c.width = W * dpr; c.height = H * dpr; g.scale(dpr, dpr);
-  const fade = (y0, y1, ...stops) => { const f = g.createLinearGradient(0, y0, 0, y1); stops.forEach(([at, col]) => f.addColorStop(at, col)); return f; };
-  g.fillStyle = fade(0, H, [0, "#070E22"], [.3, "#10234E"], [.5, "#2A3A66"], [.62, "#5C4149"], [1, "#0A1328"]); g.fillRect(0, 0, W, H);
-  // The last light, low in the gap between the mountains
-  const R = Math.max(W, H) * .5, sun = g.createRadialGradient(W * .56, H * .6, 0, W * .56, H * .6, R);
-  sun.addColorStop(0, "rgba(255,158,72,.62)"); sun.addColorStop(.22, "rgba(226,122,58,.34)"); sun.addColorStop(1, "rgba(120,70,60,0)"); g.fillStyle = sun; g.fillRect(0, 0, W, H);
-  /* Each ridge is a few octaves of smooth noise, lifted at the sides so the valley opens in the middle */
-  const ridge = (base, tall, rough, lift, top, bottom, trees) => {
-    const waves = [1, 2.3, 5.1, 11, 23, 47].map((f, i) => { const p = Array.from({ length:80 }, rnd); return x => { const t = x * f * 1.6 + i * 3.7, n = Math.floor(t), s = t - n, e = s * s * (3 - 2 * s); return ((p[n % 80] * (1 - e) + p[(n + 1) % 80] * e) - .5) * rough ** i; }; });
-    g.beginPath(); g.moveTo(0, H);
-    for (let x = 0; x <= W + 2; x += trees ? 3 : 2){ const u = x / Math.max(W, 700), v = Math.abs(x / W - .56) * 1.7; g.lineTo(x, H * (base - tall * waves.reduce((s, w) => s + w(u), 0) - lift * v ** 1.6) - (trees ? rnd() ** 2 * trees : 0)); }
-    g.lineTo(W + 2, H); g.closePath(); g.fillStyle = fade(H * (base - tall - lift * .6), H * (base + .3), [0, top], [1, bottom]); g.fill();
-  };
-  const mist = (y, h, a) => { g.fillStyle = fade(H * (y - h), H * (y + h), [0, "rgba(190,170,176,0)"], [.5, `rgba(190,170,176,${a})`], [1, "rgba(190,170,176,0)"]); g.fillRect(0, H * (y - h), W, H * h * 2); };
-  ridge(.6, .13, .5, .16, "#3B4670", "#6A4D56"); mist(.64, .09, .16);
-  ridge(.67, .13, .5, .3, "#26345F", "#40384F"); mist(.72, .08, .1);
-  ridge(.77, .12, .52, .38, "#17254B", "#232B4A"); mist(.83, .07, .06);
-  ridge(.88, .09, .5, .4, "#0F1A38", "#111C3A", 9);
-  ridge(.98, .07, .5, .34, "#081024", "#060C1C", 20);
-  // Darker at the top, where the bar and the headings sit, and a little grain so the sky doesn't show bands
-  g.fillStyle = fade(0, H, [0, "rgba(5,10,24,.5)"], [.45, "rgba(5,10,24,.2)"], [1, "rgba(5,10,24,.3)"]); g.fillRect(0, 0, W, H);
-  const n = document.createElement("canvas"); n.width = n.height = 256; const q = n.getContext("2d"), d = q.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4){ d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 7; } q.putImageData(d, 0, 0);
-  g.fillStyle = g.createPattern(n, "repeat"); g.fillRect(0, 0, W, H);
+/* In Normal her brain is a small button in the corner of every page. In Advanced it's the middle of Home */
+function applyVersion(){
+  document.documentElement.classList.toggle("normal", plain());
+  const home = plain() ? document.body : $("#view-home"), orbit = $("#orbit"); if (orbit.parentElement !== home) home.append(orbit);
+  $("#view-home").hidden = plain() && pageNow() !== "home";
 }
-drawScene();
-{ let w = innerWidth, t; addEventListener("resize", () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(t); t = setTimeout(drawScene, 120); }); }
+$("#set-version").addEventListener("click", e => {
+  const b = e.target.closest("[data-version]"); if (!b || S.version === b.dataset.version) return;
+  S.version = b.dataset.version; save("version", true); applyVersion(); renderHome(); applyMotion(); renderSettings(); toSection(pageNow());
+});
+/* ---------- The hive mind: G.A.B.Y.'s brain, branching out into a digital forest. It's the background of every page ----------
+   Every strand is one unbroken line: out of the brain, along the ground as a root, up a trunk, and out to the tip of a branch.
+   Light runs along them both ways, so the whole forest reads as one mind. The trees are grown once per window size and kept as three pictures (far, middle, near);
+   only the brain, the light and the tips are drawn fresh each time. */
+const WEB = (() => {
+  const c = $("#scene"), g = c.getContext("2d", { alpha:false }), soft = document.createElement("canvas"), sg = soft.getContext("2d"), TAU = 6.2832;
+  let seed = 1; const r = (a = 0, b = 1) => { seed = seed * 16807 % 2147483647; return a + (seed - 1) / 2147483646 * (b - a); }, pick = a => a[Math.floor(r() * a.length)];
+  const WARM = ["255,138,31", "255,138,31", "255,170,90", "214,122,62", "255,205,150"], COOL = ["92,134,224", "120,160,255", "92,134,224"];
+  const BREATH = [.006, .014, .03];   // how much each picture swells as the forest breathes. The brain is the still point
+  let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, R = 0, layers = [], strands = [], tips = [], pulses = [], motes = [], tick = 0, last = 0, on = false, rush = 0;
+
+  /* A limb and everything growing from it. Gives back one list of points per tip; strands that share a limb lie side by side and part where it forks */
+  function limb(x, y, ang, len, depth, gap){
+    const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len; let kids = [[]];
+    if (depth){ const n = depth < 3 && r() < .35 ? 3 : 2, open = r(.62, .98); kids = [];
+      for (let i = 0; i < n; i++){ let a = ang + (i / (n - 1) - .5) * open + r(-.1, .1); a += (-Math.PI / 2 - a) * .07; kids.push(...limb(ex, ey, Math.round(a / .1309) * .1309, len * r(.68, .86), depth - 1, gap)); } }
+    return kids.map((p, k) => { const o = (k - (kids.length - 1) / 2) * Math.min(gap, gap * 15 / kids.length); return [[ex - Math.sin(ang) * o, ey + Math.cos(ang) * o], ...p]; });
+  }
+  /* Rounds the corners the way a circuit board does: straight runs, short bends */
+  function bend(p){
+    const out = [p[0]];
+    for (let i = 1; i < p.length - 1; i++){ const [a, b, d] = [p[i - 1], p[i], p[i + 1]], la = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, ld = Math.hypot(d[0] - b[0], d[1] - b[1]) || 1, k = Math.min(la, ld) * .2, s = [b[0] + (a[0] - b[0]) * k / la, b[1] + (a[1] - b[1]) * k / la], e = [b[0] + (d[0] - b[0]) * k / ld, b[1] + (d[1] - b[1]) * k / ld];
+      for (const t of [0, .5, 1]) out.push([0, 1].map(j => s[j] * (1 - t) ** 2 + 2 * b[j] * t * (1 - t) + e[j] * t * t)); }
+    out.push(p.at(-1)); return out;
+  }
+  function add(points, layer, size, color, from, root = true){
+    const p = bend(points), at = [0]; for (let i = 1; i < p.length; i++) at.push(at[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    strands.push({ p, joints:points.slice(from), root, at, long:at.at(-1), layer, size, color, from:at[Math.min(at.length - 1, from * 3)] }); tips.push({ x:p.at(-1)[0], y:p.at(-1)[1], layer, size, color, ph:r(0, TAU), sp:r(.6, 2.4), dot:r() < .5 });
+  }
+  // A tree is mostly one color, with a few strands of the other, so neighbors stay apart
+  const hue = warm => pick((r() < .86) === warm ? WARM : COOL);
+  function grow(){
+    seed = 4211; strands = []; tips = []; const small = W < 700, sky = Math.min(cy + R * .8, H * .74), foot = sky + (H - sky) * .3;
+    // The brain's own crown
+    const n = small ? 7 : 11; for (let i = 0; i < n; i++){ const a = -Math.PI - .12 + i * (Math.PI + .24) / (n - 1) + r(-.06, .06), x = cx + Math.cos(a) * R * .97, y = cy + Math.sin(a) * R * .97, h = H * (small ? .06 : .095) * r(.8, 1.2);
+      for (const p of limb(x, y, a, h, small ? 3 : 4, 2)) add([[cx + Math.cos(a) * R * .4, cy + Math.sin(a) * R * .4], [x, y], ...p], 1, .5, hue(i % 3 !== 1), 1); }
+    // Far trees fill the skyline, the nearest ones frame the screen
+    const trees = [], put = (x, s, layer, depth) => trees.push({ x, s, layer, depth });
+    const far = Math.round(W / (small ? 46 : 62)), mid = Math.round(W / (small ? 110 : 165));
+    for (let i = 0; i < far; i++) put((i + r(.1, .9)) / far * W * 1.1 - W * .05, r(.05, .17), 0, 3);
+    for (let i = 0; i < mid; i++){ const x = (i + r(.15, .85)) / mid * W * 1.16 - W * .08; if (Math.abs(x - cx) > R * .75) put(x, r(.28, .46), 1, 4); }
+    for (const f of small ? [-.03, 1.02] : [-.01, .21, .47, .95, 1.07]) if (Math.abs(f * W - cx) > Math.max(R * 1.45, W * .15)) put(f * W + r(-.02, .02) * W, r(.74, .98), 2, 5);
+    trees.sort((a, b) => a.x - b.x).forEach((t, i) => {
+      const { x, s, layer } = t, warm = r() < [.35, .6, .72][layer], fan = (i / (trees.length - 1) - .5) * 2.3, y = sky + (H * 1.02 - sky) * s ** 1.15, h = H * (.13 + .74 * s) * r(.9, 1.12), gap = .8 + 2.1 * s, crown = limb(x, y, -Math.PI / 2 + r(-.09, .09), h * .27, t.depth, gap), m = crown.length;
+      crown.forEach((p, k) => { const q = (k - (m - 1) / 2), side = q * Math.min(gap, gap * 15 / m), a = [cx + Math.sin(fan) * R * 1.35 + q * .3, cy + Math.cos(fan) * R * 1.12 + (foot - cy - R) * .35], b = [cx + (x - cx) * .3, y + q * .3], e = [x + side, y], root = [.25, .5, .72, .88].map(u => [0, 1].map(j => a[j] * (1 - u) ** 2 + 2 * b[j] * u * (1 - u) + e[j] * u * u));
+        add([[cx + Math.sin(fan) * R * .5, cy + Math.cos(fan) * R * .5], [cx + Math.sin(fan) * R * .95, cy + Math.cos(fan) * R * .95], a, ...root, e, ...p], layer, s, hue(warm), 7, k % 4 === 1); });
+    });
+    // Tips of neighboring branches touch, so the trees are joined above the ground too
+    const joins = []; tips.forEach((a, i) => { if (r() > .3) return; const b = tips.slice(i + 1).find(b => b.layer === a.layer && Math.hypot(a.x - b.x, a.y - b.y) < 26 + 90 * a.size && Math.hypot(a.x - b.x, a.y - b.y) > 14); if (b) joins.push([a, b]); });
+    layers = [0, 1, 2].map(l => {
+      const k = document.createElement("canvas"), x = k.getContext("2d"); k.width = W * dpr; k.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.lineCap = x.lineJoin = "round"; const dim = [.3, .52, .7][l];
+      const line = (p, from, to) => { x.beginPath(); for (let i = from; i <= to; i++) x[i > from ? "lineTo" : "moveTo"](p[i][0], p[i][1]); x.stroke(); };
+      for (const s of strands) if (s.layer === l){ const split = Math.max(1, s.at.indexOf(s.from)); x.strokeStyle = `rgb(${s.color})`;
+        if (s.root){ x.globalAlpha = dim * .62; x.lineWidth = .5 + .55 * s.size; line(s.p, 0, split); }
+        x.globalAlpha = dim * r(.65, 1.1); x.lineWidth = .5 + .5 * s.size; line(s.p, split, s.p.length - 1);
+        if (l && s.root) for (const [a, b] of s.joints.slice(0, -1)){ const q = 1.6 + 2.2 * s.size; x.globalAlpha = dim * 1.2; x.fillStyle = `rgb(${s.color})`; x.fillRect(a - q / 2, b - q / 2, q, q); } }   // a square joint, like the solder on a circuit board
+      x.lineWidth = .6; for (const [a, b] of joins) if (a.layer === l){ x.globalAlpha = dim * .45; x.strokeStyle = `rgb(${a.color})`; x.beginPath(); x.moveTo(a.x, a.y); const e = Math.abs(b.x - a.x) > Math.abs(b.y - a.y) ? [b.x - (b.x > a.x ? 1 : -1) * Math.abs(b.y - a.y), a.y] : [a.x, b.y - (b.y > a.y ? 1 : -1) * Math.abs(b.x - a.x)]; x.lineTo(...e); x.lineTo(b.x, b.y); x.stroke(); }
+      // The glow around the strands
+      const q = document.createElement("canvas"); q.width = Math.ceil(W / 5); q.height = Math.ceil(H / 5); q.getContext("2d").drawImage(k, 0, 0, q.width, q.height); x.globalCompositeOperation = "lighter"; x.globalAlpha = .55; x.drawImage(q, 0, 0, W, H); return k;
+    });
+    pulses = Array.from({ length:small ? 70 : 150 }, () => light({}, true)); motes = Array.from({ length:small ? 26 : 60 }, () => ({ x:r(0, W), y:r(0, H), v:r(5, 16), s:r(1, 2.4), ph:r(0, TAU), warm:r() < .65 }));
+  }
+  function light(u, anywhere){ const s = pick(strands); return Object.assign(u, { s, back:r() < .28, v:r(90, 210) * (.45 + s.size), len:r(26, 80) * (.4 + s.size), d:anywhere ? r(0, s.long) : 0, a:r(.6, 1), out:0 }); }
+  const where = (s, d) => { let i = 1; while (i < s.at.length - 1 && s.at[i] < d) i++; const u = (d - s.at[i - 1]) / (s.at[i] - s.at[i - 1] || 1), a = s.p[i - 1], b = s.p[i]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, i]; };
+
+  function size(){
+    const m = $("#mind").getBoundingClientRect(), w = innerWidth, h = Math.max(c.offsetHeight, innerHeight), shown = m.width > 0, x = shown ? m.left + m.width / 2 : w * .5, y = shown ? m.top + scrollY + m.height / 2 : h * .45, q = shown ? Math.min(m.width, m.height) * MIND.SIZE : Math.min(w, h) * .2;
+    if (w === W && Math.abs(h - H) < 2 && Math.abs(x - cx) < 3 && Math.abs(y - cy) < 3 && Math.abs(q - R) < 2) return shown ? m : null;
+    dpr = Math.min(devicePixelRatio || 1, 1.5); W = w; H = h; cx = x; cy = y; R = q; c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); soft.width = Math.ceil(W / 7); soft.height = Math.ceil(H / 7); grow(); return shown ? m : null;
+  }
+  function draw(t){
+    const m = size(), near = m ? Math.min(1, Math.max(0, m.bottom / (m.height * .7))) : 0, life = MIND.energy();
+    g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#050B1C"); sky.addColorStop(.55, "#0D1B42"); sky.addColorStop(1, "#060C1E"); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = "lighter"; g.lineCap = g.lineJoin = "round";
+    const halo = (x, y, q, stops) => { const f = g.createRadialGradient(x, y, 0, x, y, q); stops.forEach(([a, col]) => f.addColorStop(a, col)); g.fillStyle = f; g.fillRect(0, 0, W, H); };
+    halo(cx, cy + R * .8, Math.max(W, H) * .6, [[0, "rgba(44,74,160,.24)"], [.5, "rgba(30,52,120,.16)"], [1, "rgba(20,36,90,0)"]]); g.globalCompositeOperation = "source-over"; halo(cx, cy, R * 2.5, [[0, `rgba(196,98,34,${.62 + life * .25})`], [.4, "rgba(110,56,34,.42)"], [1, "rgba(40,30,60,0)"]]);
+    const grown = BREATH.map((b, i) => 1 + b * (.5 + .5 * Math.sin(t * .32 - i * .5)));
+    g.globalAlpha = 1; g.globalCompositeOperation = "screen"; layers.forEach((k, i) => { const z = grown[i]; g.drawImage(k, cx - cx * z, cy - cy * z, W * z, H * z); }); g.globalCompositeOperation = "lighter";
+    const X = (x, l) => cx + (x - cx) * grown[l], Y = (y, l) => cy + (y - cy) * grown[l];
+    for (const p of tips){ if (!p.dot && p.layer < 2) continue; const q = (p.layer ? 1.1 : .8) + 1.9 * p.size; g.globalAlpha = [.5, .75, .85][p.layer] * (.45 + .55 * Math.sin(t * p.sp + p.ph) ** 2); g.fillStyle = `rgb(${p.color})`; g.fillRect(X(p.x, p.layer) - q / 2, Y(p.y, p.layer) - q / 2, q, q); }
+    for (const u of pulses){ const s = u.s, l = s.layer; if (u.out){ const [x, y] = u.back ? [cx, cy] : s.p.at(-1); if (u.back) continue; g.globalAlpha = u.out; g.fillStyle = "rgb(255,226,190)"; const q = (2 + 5 * s.size) * (1.6 - u.out * .6); g.fillRect(X(x, l) - q / 2, Y(y, l) - q / 2, q, q); continue; }
+      const h0 = Math.max(0, u.d - u.len), h1 = Math.min(s.long, u.d), [a, b] = u.back ? [s.long - h1, s.long - h0] : [h0, h1], p = where(s, a), q = where(s, b);
+      g.globalAlpha = u.a * [.6, .85, 1][l]; g.strokeStyle = u.a > .78 ? "rgb(255,226,190)" : `rgb(${s.color})`; g.lineWidth = .9 + 1.5 * s.size; g.beginPath(); g.moveTo(X(p[0], l), Y(p[1], l)); for (let i = p[2]; i < q[2]; i++) g.lineTo(X(s.p[i][0], l), Y(s.p[i][1], l)); g.lineTo(X(q[0], l), Y(q[1], l)); g.stroke(); }
+    for (const o of motes){ g.globalAlpha = .16 + .3 * Math.sin(t * .8 + o.ph) ** 2; g.fillStyle = o.warm ? "rgb(255,180,110)" : "rgb(130,165,255)"; g.fillRect(o.x + Math.sin(t * .3 + o.ph) * 9, o.y, o.s, o.s); }
+    MIND.brain(g, cx, cy, R);
+    sg.globalCompositeOperation = "copy"; sg.drawImage(c, 0, 0, soft.width, soft.height); g.globalAlpha = .3; g.drawImage(soft, 0, 0, W, H);
+    // Quieter behind the greeting, and on the pages below Home, so the words stay easy to read
+    g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
+    if (near && cx > W * .6){ const v = g.createLinearGradient(0, 0, W * .56, 0); v.addColorStop(0, `rgba(6,13,32,${.8 * near})`); v.addColorStop(.62, `rgba(6,13,32,${.66 * near})`); v.addColorStop(1, "rgba(6,13,32,0)"); g.fillStyle = v; g.fillRect(0, 0, W * .56, H); }
+    else if (near){ const v = g.createLinearGradient(0, cy + R, 0, H); v.addColorStop(0, "rgba(6,13,32,0)"); v.addColorStop(.35, `rgba(6,13,32,${.6 * near})`); v.addColorStop(1, `rgba(6,13,32,${.7 * near})`); g.fillStyle = v; g.fillRect(0, cy + R, W, H); }
+    if (near < 1){ g.fillStyle = `rgba(6,13,32,${.45 * (1 - near)})`; g.fillRect(0, 0, W, H); }
+  }
+  // About 30 pictures a second, which is plenty for this and easier on a laptop's battery. It rests while a record is open over it, but not Settings, where it can be turned on and off
+  function frame(ms){
+    if (document.hidden || still()){ on = false; return; } requestAnimationFrame(frame); if (ms - last < 30 || $("dialog:modal:not(#set)")) return;
+    const dt = Math.min(.08, (ms - last) / 1000); last = ms; tick += dt; rush *= .965; const fast = dt * (1 + rush * 3.5 + MIND.energy() * 1.2);
+    for (const u of pulses){ if (u.out){ u.out -= dt * 2.2; if (u.out <= 0) light(u); } else if ((u.d += u.v * fast) > u.s.long + u.len) u.out = 1; }
+    for (const o of motes){ o.y -= o.v * dt; if (o.y < -4) o.y = H + 4; }
+    draw(tick);
+  }
+  const start = () => { if (plain()) return; if (still()){ rush = 0; return draw(tick); } if (!on){ on = true; last = performance.now(); requestAnimationFrame(frame); } };
+  document.addEventListener("visibilitychange", start); ["resize", "scroll"].forEach(e => addEventListener(e, () => { if (still()) start(); }, { passive:true }));
+  // Going to another page sends a wave of light out through the forest
+  addEventListener("hashchange", () => { if (still()) return; rush = 1; pulses.forEach((u, i) => { if (i % 3 === 0){ light(u); u.back = false; } }); });
+  return { start };
+})();
 
 /* The bend at the edge of real glass. A small picture says how far to shift each point behind the surface: none in the middle, more toward the rim.
    Only Chrome and Edge can use one on what's behind an element. Safari and Firefox keep the blur and the rim. */
@@ -2847,8 +3049,8 @@ if (LENS){
 const TOUR = { on:false, run:0, i:0, paused:false };
 const isDemoName = n => /^demo$/i.test(String(n).trim());
 function enterDemo(){
-  const sound = { ...S.sound }, ai = S.llm, look = S.look; hush();
-  DEMO = true; MEM.clear(); loadAll(); S.sound = sound; S.llm = ai; S.look = look; FILTER = FIND = ""; $("#app-find").value = "";
+  const sound = { ...S.sound }, ai = S.llm, look = S.look, motion = S.motion, version = S.version; hush();
+  DEMO = true; MEM.clear(); loadAll(); S.sound = sound; S.llm = ai; S.look = look; S.motion = motion; S.version = version; FILTER = FIND = ""; $("#app-find").value = "";
   $("#alerts").innerHTML = ""; $("#toast").classList.remove("show"); $$("dialog[open]").forEach(d => d.close()); $("#demo-exit").hidden = false;
 }
 function openDemo(){
@@ -2870,13 +3072,13 @@ const DEMO_REPLY = () => `Company: Harborlight Construction\nJob title: Healthca
 const pasteTo = (sel, v) => { $(sel).value = v; $(sel).dispatchEvent(new InputEvent("input", { bubbles:true, inputType:"insertFromPaste" })); };
 const STEPS = [
   { view:"home", say:"Hi, I'm G.A.B.Y. This is Maya's desk. She's made up, and nothing you do here is saved. Let me show you how I help you land a job." },
-  { view:"home", say:"My four sections float around me. Pick one and it opens right below. Scroll back up to the top of any page and here I am again." },
+  { view:"home", get say(){ return plain() ? "My four sections are the big boxes down this page, and they're always in the bar at the top. I'm in the corner whenever you need me." : "My four sections float around me. Pick one and it opens right below. Scroll back up to the top of any page and here I am again."; } },
   { view:"resume", el:"#cv-drop", say:"It starts with your resume. Upload a PDF or Word file and I'll read all of it. You can add other documents too." },
   { view:"resume", el:"#contact", say:"These details go at the top of your resumes. I keep your name and contact details out of what goes to your AI." },
   { view:"rig", el:".unsure", say:"Not sure what to go after? Your AI can read your resume, ask you a few questions, and suggest your three strongest directions." },
   { id:"search", view:"rig", el:"#rig-form", say:"To find jobs, give me the role, the industry and the location. One button takes them to your AI.", act:async live => {
     const want = { ...S.rig }; S.rig = structuredClone(SHAPES.rig); renderRig();
-    for (const [k, sel] of Object.entries(RIG_IN)) for (let n = 2; n <= want[k].length + 1; n += 2){ if (!live()) return; $(sel).value = S.rig[k] = want[k].slice(0, n); await rest(REDUCED ? 0 : 35); }
+    for (const [k, sel] of Object.entries(RIG_IN)) for (let n = 2; n <= want[k].length + 1; n += 2){ if (!live()) return; $(sel).value = S.rig[k] = want[k].slice(0, n); await rest(still() ? 0 : 35); }
   } },
   { id:"answer", view:"rig", el:"#r-out", say:"Paste the answer back. It stays there so you can edit it. I fix the quotes, the parentheses, and the capital ANDs and ORs. Then you can search LinkedIn, Indeed or ZipRecruiter.", act:async live => {
     const messy = "Sure! Here's your search:\n(Construction Project Manager or “Project Manager” or “Senior Project Manager”) and (“healthcare construction” or “ICRA” or “tenant improvement”) and (Tampa or “St. Petersburg” or Florida)";
@@ -2893,6 +3095,7 @@ const STEPS = [
   { view:"tracker", say:"Once you're interviewing, keep your contacts and appointments here. Add the date to your calendar, then have your AI prepare your screening questions.", act:async () => { openApp(S.apps.find(x => x.company.startsWith("Alder")).id); spotlight($("#kit")); } },
   { view:"home", say:"Can't remember where you saw a name? Click me and type it. I'll search every job, contact and note, and you can give me commands here too.", act:async live => { await rest(900); if (!live()) return; openChat(false); $("#tour").classList.add("right"); await rest(900); if (live()) ask("Dana"); } },
   { view:"home", el:"#set-sound", say:"You can turn my voice and voice commands on or off. With commands on, just say: G.A.B.Y., what's next?", act:async () => { openSettings(); spotlight($("#set-sound")); } },
+  { view:"home", el:"#set-version", say:"I come in two versions. Advanced has the glowing forest, and Normal is plain and simple. In Advanced, you can also pick Static so nothing moves.", act:async () => { openSettings(); spotlight($("#set-version")); } },
   { view:"home", el:"#set-backup", say:"Save a backup here. It's one small file that brings everything back if this browser's memory gets wiped, and I'll remind you every 45 minutes and each time you apply. On a computer with Chrome or Edge, your resumes, cover letters and backups can all go in one folder.", act:async () => { openSettings(); spotlight($("#set-backup")); } },
   { view:"home", say:"That's the tour. Look around Maya's desk as long as you like, or exit the demo and sign in with your own name." }
 ];
@@ -2934,14 +3137,14 @@ $("#set-tour").addEventListener("click", startTour);
 const VIEWS = { home:renderHome, rig:renderRig, resume:renderCV, match:() => { renderJobIn(); renderMatch(); }, tracker:renderTracker };
 /* G.A.B.Y. is the top of every page and the open section sits below her. Opening one glides down to it, and scrolling to the top brings her back */
 function toSection(v, glide){
-  const el = $("#view-" + v), smooth = glide && !REDUCED && !TOUR.on;
+  const el = $("#view-" + v), smooth = glide && !still() && !TOUR.on;
   if (v === "home") scrollTo({ top:0, behavior:smooth ? "smooth" : "auto" }); else el.scrollIntoView({ block:"start", behavior:smooth ? "smooth" : "auto" });
 }
 const pageNow = () => { const v = location.hash.slice(1); return Object.hasOwn(VIEWS, v) ? v : "home"; };
 function show(move = true){
   const v = pageNow(), glide = $("#view-home").offsetHeight && scrollY < $("#view-home").offsetHeight * .6;
   $$("dialog[open]").forEach(d => d.close());
-  for (const k in VIEWS) $("#view-" + k).hidden = k !== v && k !== "home";
+  for (const k in VIEWS) $("#view-" + k).hidden = k !== v && (k !== "home" || plain());
   $$(".tabs a,.floats a").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   $(".tabs [aria-current]")?.scrollIntoView({ block:"nearest", inline:"center" });
   document.title = { home:"G.A.B.Y.", rig:"RIG | G.A.B.Y.", resume:"My Resume | G.A.B.Y.", match:"Job Match | G.A.B.Y.", tracker:"Applications | G.A.B.Y." }[v];
@@ -2959,16 +3162,17 @@ function nextStep(){
   return [`${wk ? `${plural(wk, "application")} this week` : "No applications yet this week"}${live.length ? `, and ${live.length} in interviews` : ""}. Found a job you like?`, "Score a job", "match"];
 }
 function renderHome(){
+  renderPlain();
   const h = new Date().getHours(), part = h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "afternoon" : "evening";
   $("#name-form").hidden = !!S.user; $("#home-next").hidden = !S.user; $("#acro").hidden = !!S.user; document.body.classList.toggle("new", !S.user);
   if (!S.user){ $("#hi").textContent = "Hi, I'm G.A.B.Y."; $("#hi-sub").textContent = "I help you find the right jobs, tell you which ones are worth applying to, and keep track of it all."; return; }
   const [line, label, to] = nextStep();
   $("#hi").textContent = `Good ${part}, ${S.user}.`; $("#hi-sub").textContent = line;
-  $("#home-next").innerHTML = `<div class="row"><a class="btn primary" href="#${to}">${esc(label)}</a></div>`;
+  $("#home-next").innerHTML = `<div class="row"><a class="btn primary" href="#${to}">${esc(label)}</a>${plain() && to !== "match" ? `<a class="btn" href="#match">Score a job</a>` : ""}</div>`;
 }
 $("#name-form").addEventListener("submit", e => { e.preventDefault(); const n = $("#name-in").value.trim(); if (!n){ $("#name-in").focus(); return; } if (isDemoName(n)){ $("#name-in").value = ""; openDemo(); return; } S.user = n; save("user"); renderHome(); MIND.kick(); say(`${$("#hi").textContent} ${$("#hi-sub").textContent}`); navigator.storage?.persist?.().catch(() => {}); });
 $("#home-restore").addEventListener("click", () => { openSettings(); $("#bk-drop").scrollIntoView({ block:"center" }); $("#bk-file").focus(); });
-function renderAll(move){ if (CHAT.desk !== DEMO){ closeChat(); resetChat(); } applyLLM(); show(move); }
+function renderAll(move){ if (CHAT.desk !== DEMO){ closeChat(); resetChat(); } applyVersion(); applyLLM(); show(move); applyMotion(); }
 
 loadAll();
 if (DEMO){ seedDemo(); $("#demo-exit").hidden = false; }

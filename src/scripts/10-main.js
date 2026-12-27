@@ -2,14 +2,14 @@
 const VIEWS = { home:renderHome, rig:renderRig, resume:renderCV, match:() => { renderJobIn(); renderMatch(); }, tracker:renderTracker };
 /* G.A.B.Y. is the top of every page and the open section sits below her. Opening one glides down to it, and scrolling to the top brings her back */
 function toSection(v, glide){
-  const el = $("#view-" + v), smooth = glide && !REDUCED && !TOUR.on;
+  const el = $("#view-" + v), smooth = glide && !still() && !TOUR.on;
   if (v === "home") scrollTo({ top:0, behavior:smooth ? "smooth" : "auto" }); else el.scrollIntoView({ block:"start", behavior:smooth ? "smooth" : "auto" });
 }
 const pageNow = () => { const v = location.hash.slice(1); return Object.hasOwn(VIEWS, v) ? v : "home"; };
 function show(move = true){
   const v = pageNow(), glide = $("#view-home").offsetHeight && scrollY < $("#view-home").offsetHeight * .6;
   $$("dialog[open]").forEach(d => d.close());
-  for (const k in VIEWS) $("#view-" + k).hidden = k !== v && k !== "home";
+  for (const k in VIEWS) $("#view-" + k).hidden = k !== v && (k !== "home" || plain());
   $$(".tabs a,.floats a").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   $(".tabs [aria-current]")?.scrollIntoView({ block:"nearest", inline:"center" });
   document.title = { home:"G.A.B.Y.", rig:"RIG | G.A.B.Y.", resume:"My Resume | G.A.B.Y.", match:"Job Match | G.A.B.Y.", tracker:"Applications | G.A.B.Y." }[v];
@@ -27,16 +27,17 @@ function nextStep(){
   return [`${wk ? `${plural(wk, "application")} this week` : "No applications yet this week"}${live.length ? `, and ${live.length} in interviews` : ""}. Found a job you like?`, "Score a job", "match"];
 }
 function renderHome(){
+  renderPlain();
   const h = new Date().getHours(), part = h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "afternoon" : "evening";
   $("#name-form").hidden = !!S.user; $("#home-next").hidden = !S.user; $("#acro").hidden = !!S.user; document.body.classList.toggle("new", !S.user);
   if (!S.user){ $("#hi").textContent = "Hi, I'm G.A.B.Y."; $("#hi-sub").textContent = "I help you find the right jobs, tell you which ones are worth applying to, and keep track of it all."; return; }
   const [line, label, to] = nextStep();
   $("#hi").textContent = `Good ${part}, ${S.user}.`; $("#hi-sub").textContent = line;
-  $("#home-next").innerHTML = `<div class="row"><a class="btn primary" href="#${to}">${esc(label)}</a></div>`;
+  $("#home-next").innerHTML = `<div class="row"><a class="btn primary" href="#${to}">${esc(label)}</a>${plain() && to !== "match" ? `<a class="btn" href="#match">Score a job</a>` : ""}</div>`;
 }
 $("#name-form").addEventListener("submit", e => { e.preventDefault(); const n = $("#name-in").value.trim(); if (!n){ $("#name-in").focus(); return; } if (isDemoName(n)){ $("#name-in").value = ""; openDemo(); return; } S.user = n; save("user"); renderHome(); MIND.kick(); say(`${$("#hi").textContent} ${$("#hi-sub").textContent}`); navigator.storage?.persist?.().catch(() => {}); });
 $("#home-restore").addEventListener("click", () => { openSettings(); $("#bk-drop").scrollIntoView({ block:"center" }); $("#bk-file").focus(); });
-function renderAll(move){ if (CHAT.desk !== DEMO){ closeChat(); resetChat(); } applyLLM(); show(move); }
+function renderAll(move){ if (CHAT.desk !== DEMO){ closeChat(); resetChat(); } applyVersion(); applyLLM(); show(move); applyMotion(); }
 
 loadAll();
 if (DEMO){ seedDemo(); $("#demo-exit").hidden = false; }

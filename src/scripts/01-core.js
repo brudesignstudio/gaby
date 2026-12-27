@@ -3,6 +3,10 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const REDUCED = matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* The Normal version: plain background, no forest, nothing moving (09-plain.js). Advanced is the default */
+const plain = () => S.version === "normal";
+/* Static in Settings: nothing moves. Until the person picks, their device's own reduce-motion setting decides. */
+const still = () => plain() || (S.motion ? S.motion === "static" : REDUCED);
 let DEMO = new URLSearchParams(location.search).has("demo");   // Sample data, held in memory only. Signing in as "Demo" also turns it on.
 const KEY = "gaby.";
 /* iPhone and iPad. An iPad calls itself a Mac, but no Mac has a touch screen. */
@@ -12,7 +16,7 @@ const IOS_SAFARI = IOS && !HOME_APP && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA
 
 /* Every saved thing and its empty shape. Loading always goes through these, so an old or damaged backup can't break a page. */
 const SHAPES = {
-  user: "", llm: "chatgpt", look: "brain", appView: "list",
+  user: "", llm: "chatgpt", look: "brain", appView: "list", motion: "", version: "advanced",
   cv: { file:"", text:"", extra:"", name:"", email:"", phone:"", city:"", link:"", auth:"US Citizen" },
   rig: { role:"", industry:"", location:"", bool:"", answer:"" },
   job: { company:"", title:"", url:"", about:"", jd:"", result:null, resume:"", checks:"", reply:"", appId:"", cover:false, letter:"", letterKey:"" },

@@ -1,7 +1,7 @@
 /* ---------- Settings: which AI, backups, the daily reminder, restore ----------
    A backup is every saved thing as gzipped JSON, named like 122526-backup.gaby. Backups are never replaced or deleted. */
 const setDlg = $("#set"), GZIP = "CompressionStream" in window;
-const DATA = Object.keys(SHAPES).filter(k => !["backup", "sound", "look", "appView"].includes(k));   // the reminder, voice, mic, how she looks and list or board belong to this computer, not the backup
+const DATA = Object.keys(SHAPES).filter(k => !["backup", "sound", "look", "appView", "motion", "version"].includes(k));   // the reminder, voice, mic, how she looks, list or board, movement and version belong to this computer, not the backup
 const bkName = (d = new Date()) => [d.getMonth() + 1, d.getDate(), d.getFullYear() % 100].map(n => String(n).padStart(2, "0")).join("") + "-backup.gaby";
 
 async function backupBlob(at = Date.now()){
@@ -21,6 +21,8 @@ const fmtWhen = t => new Date(t).toLocaleString("en-US", { weekday:"short", mont
 function renderSettings(){
   const b = S.backup;
   $("#set-llm").innerHTML = Object.entries(LLMS).map(([id, x]) => `<label><input type="radio" name="llm" value="${id}"${llm() === x ? " checked" : ""}><b>${x.name}</b><small>${x.by}</small></label>`).join("");
+  $$("#set-version [data-version]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.version === "normal") === plain()));
+  $$("#set-motion [data-motion]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.motion === "static") === still()));
   $("#bk-last").textContent = b.lastAt ? `Last saved ${fmtWhen(b.lastAt)}${b.changedAt > b.lastAt ? ". You've made changes since." : ". Everything is backed up."}` : "You haven't saved one yet.";
   $("#bk-dir").hidden = !BK_FOLDERS; $("#bk-dir").textContent = DIR ? "Change folder" : "Set up my folder";
   $("#bk-where").textContent = DIR ? `Everything goes in “${DIR.name}”. Your browser may ask you to allow it again after you reopen G.A.B.Y.`
@@ -36,6 +38,8 @@ function openDialog(d){ if (d.open) return; TOUR.on ? d.show() : d.showModal(); 
 $("#open-set").addEventListener("click", openSettings);
 function setLook(look){ S.look = look; save("look"); MIND.kick(); }
 $("#set-llm").addEventListener("change", e => { S.llm = e.target.value; save("llm"); applyLLM(); renderMatch(); toast(`Prompts now open in ${llm().name}`); });
+function applyMotion(){ document.documentElement.classList.toggle("still", still()); WEB.start(); MIND.start(); }
+$("#set-motion").addEventListener("click", e => { const b = e.target.closest("[data-motion]"); if (!b) return; S.motion = b.dataset.motion; save("motion", true); applyMotion(); renderSettings(); });
 $("#bk-save").addEventListener("click", () => saveBackup(false));
 $("#set-name").addEventListener("change", e => { const n = e.target.value.trim(); if (isDemoName(n) && !DEMO) return openDemo(); S.user = n; save("user"); renderHome(); });
 
