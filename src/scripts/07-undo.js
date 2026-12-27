@@ -27,6 +27,7 @@ const HIST = (() => {
     const keys = Object.keys(to), el0 = step.el && $(step.el), seen = el0?.value;
     for (const k of keys){ S[k] = normalize(k, JSON.parse(to[k])); save(k, true); now[k] = read(k); }
     sealed = true; $("#toast").classList.remove("show"); $$(".view .status").forEach(x => { x.textContent = ""; });
+    $("#doc").close();   // it shows how things were before
     const d = $("#rec"), pages = keys.map(k => HOME_OF[k]).filter(Boolean);
     applyLLM(); if ($("#set").open) renderSettings();
     if (d.open && "apps" in to){

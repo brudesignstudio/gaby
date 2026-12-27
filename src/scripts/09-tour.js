@@ -6,7 +6,7 @@ const isDemoName = n => /^demo$/i.test(String(n).trim());
 function enterDemo(){
   const sound = { ...S.sound }, ai = S.llm, look = S.look; hush();
   DEMO = true; MEM.clear(); loadAll(); S.sound = sound; S.llm = ai; S.look = look; FILTER = FIND = ""; $("#app-find").value = "";
-  $("#alerts").innerHTML = ""; $("#toast").classList.remove("show"); $("dialog[open]")?.close(); $("#demo-exit").hidden = false;
+  $("#alerts").innerHTML = ""; $("#toast").classList.remove("show"); $$("dialog[open]").forEach(d => d.close()); $("#demo-exit").hidden = false;
 }
 function openDemo(){
   enterDemo(); seedDemo(); HIST.reset(); history.replaceState(null, "", "#home"); renderAll(true); MIND.kick();
@@ -63,7 +63,7 @@ function narrate(line){
 }
 async function playStep(i){
   const run = ++TOUR.run, s = STEPS[TOUR.i = i], live = () => run === TOUR.run; hush(); TOUR.paused = false; $("#toast").classList.remove("show");
-  $("dialog[open]")?.close(); closeChat(); demoDesk(i); history.replaceState(null, "", "#" + s.view); renderAll(); paintTour();
+  $$("dialog[open]").forEach(d => d.close()); closeChat(); demoDesk(i); history.replaceState(null, "", "#" + s.view); renderAll(); paintTour();
   spotlight(s.el && $(s.el)?.getClientRects().length ? $(s.el) : null);
   // The card sits on whichever side the highlighted part isn't
   const r = $(".spot")?.getBoundingClientRect(); $("#tour").classList.toggle("right", !!r && r.width < innerWidth * .6 && r.left + r.width / 2 < innerWidth / 2);

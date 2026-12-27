@@ -159,7 +159,7 @@ function hear(heard){
   heard = heard.replace(/^(?:gabb?(?:y|i|ie|ey|e))\b/i, "Gaby");   // only when she's being called, so a contact named Gabby can still be found
   const w = WAKE.exec(heard);
   if (w){
-    if (!CHAT.on){ $("dialog[open]")?.close(); openChat(false); }
+    if (!CHAT.on){ $$("dialog[open]").forEach(d => d.close()); openChat(false); }
     const rest = heard.slice(w.index + w[0].length).trim(), call = w[0].split(/[\s,.!?]/)[0].toLowerCase().replace(/^./, c => c.toUpperCase()) + " Gaby"; if (rest) return ask(rest, `${call}, ${rest}`);
     bubble(call, true); bubble("I'm listening."); VOICE.askedAt = Date.now(); say("Yes?"); return;
   }

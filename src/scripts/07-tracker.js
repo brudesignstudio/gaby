@@ -95,7 +95,7 @@ function openApp(id){
     ${salaryHTML(a.salary)}
     ${a.scores ? `<p class="rec-scores">${SCORES.map(([k, n]) => `${n} <b>${pct(a.scores[k])}</b>`).join("<i></i>")}</p>` : ""}
     <div class="field"><label for="a-notes">Notes</label><textarea id="a-notes" data-k="notes" rows="5" placeholder="Who you spoke to, what they asked, what's next">${esc(a.notes)}</textarea></div>
-    <div class="row"><a class="btn" id="rec-link" target="_blank" rel="noopener"${link() ? ` href="${esc(link())}"` : " hidden"}>Open job post</a><button type="button" class="btn" id="rec-pdf" hidden>Download the resume I sent</button><button type="button" class="btn" id="rec-cl" hidden>Download the cover letter I sent</button></div>
+    <div class="row"><a class="btn" id="rec-link" target="_blank" rel="noopener"${link() ? ` href="${esc(link())}"` : " hidden"}>Open job post</a><button type="button" class="btn" id="rec-pdf" hidden>Open preview to CV</button><button type="button" class="btn" id="rec-cl" hidden>Open preview to Cover Letter</button></div>
     <div id="kit"></div>
     <details${talking(a) && a.about ? " open" : ""}><summary>About the company</summary><div class="field"><textarea id="a-about" data-k="about" rows="5" aria-label="About the company" placeholder="Paste the About section from LinkedIn or their website">${esc(a.about)}</textarea></div></details>
     <details><summary>History</summary><ol class="log" id="rec-log"></ol></details>
@@ -119,19 +119,30 @@ function openApp(id){
   const pdfBtn = () => { $("#rec-pdf").hidden = !parseTailored(a.resume).sections.length; $("#rec-cl").hidden = !a.letter.trim(); }; pdfBtn();
   $("#rec-file").onchange = async e => { const file = e.target.files[0]; e.target.value = ""; if (!file) return; try { const t = await readResume(file); $("#a-resume").value = t; poke($("#a-resume")); toast(`Read ${file.name}`); } catch(err){ toast(err.message, 6000); } };
   renderKit(a); wireKit(a, d); addClears(d);
-  $("#rec-pdf").onclick = () => resumeFile(a.resume, a.company, a.title);
-  $("#rec-cl").onclick = () => letterFile(a.letter, a.company, a.title, a.date);
+  $("#rec-pdf").onclick = () => previewDoc("CV", a);
+  $("#rec-cl").onclick = () => previewDoc("Cover Letter", a);
   $("#rec-del").onclick = () => {
     const i = S.apps.indexOf(a); S.apps.splice(i, 1); save("apps"); d.close();
     toast("Application deleted.", 8000, { label:"Undo", fn:() => { S.apps.splice(i, 0, a); save("apps"); renderTracker(); renderMatch(); } });
   };
   d.onclose = () => {
+    $("#doc").close();
     // An empty one opened by accident doesn't stay
     if (S.apps.includes(a) && !a.title.trim() && !a.company.trim() && !a.notes.trim() && !a.url.trim() && !a.jd.trim() && !a.contacts.length && !a.meets.length && !a.salary.kind){ S.apps.splice(S.apps.indexOf(a), 1); save("apps"); HIST.forget(); }
     renderTracker(); renderMatch();
     if (NEW_APP === a.id){ NEW_APP = ""; if (S.apps.includes(a)) afterApplying(a); }
   };
   openDialog(d);
+}
+/* The CV or cover letter that was sent, page by page as it looks in the PDF. It opens over the record, and the download is in here. */
+function previewDoc(kind, a){
+  const d = $("#doc"), cv = kind === "CV", { pages, missing } = cv ? layoutResume(a.resume, S.cv) : layoutLetter(a.letter, S.cv, a);
+  $("#doc-h").textContent = kind; $("#doc-job").textContent = [a.title, a.company].filter(s => s.trim()).join(", ");
+  $("#doc-pages").innerHTML = (missing.length ? `<p class="note">The PDF can't show these characters, so they come out as question marks: ${esc(missing.join(" "))}</p>` : "") + drawPages(pages, kind);
+  $("#doc-pdf").onclick = () => cv ? resumeFile(a.resume, a.company, a.title) : letterFile(a.letter, a.company, a.title, a.date);
+  // Messages move inside an open window, so they move back out when it closes
+  d.onclose = () => ($("#rec").open ? $("#rec") : document.body).append($("#toast"), $("#alerts"));
+  openDialog(d); d.scrollTop = 0;
 }
 let NEW_APP = "";   // added by hand, still being filled in
 $("#app-add").addEventListener("click", () => { openApp(NEW_APP = addApp({}).id); $("#a-title").focus(); });

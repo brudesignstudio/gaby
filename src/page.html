@@ -139,6 +139,12 @@
   <form id="chat-form" autocomplete="off"><label class="sr" for="chat-in">Message G.A.B.Y.</label><input id="chat-in" type="text" enterkeyhint="send" placeholder="A name, a job or a command"><button type="button" class="btn" id="chat-mic" aria-label="Talk to G.A.B.Y." aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button><button class="btn primary">Send</button></form>
 </section>
 
+<!-- Before the record, because messages go in the first open window and this one opens on top -->
+<dialog id="doc" aria-labelledby="doc-h">
+  <div class="panel-h"><div><h2 id="doc-h"></h2><p class="hint" id="doc-job"></p></div><div class="row"><button type="button" class="btn quiet" data-close>Close</button><button type="button" class="btn primary" id="doc-pdf">Download PDF</button></div></div>
+  <div class="sheets" id="doc-pages"></div>
+</dialog>
+
 <dialog id="rec" aria-labelledby="rec-h"></dialog>
 
 <dialog id="set" aria-labelledby="set-h">

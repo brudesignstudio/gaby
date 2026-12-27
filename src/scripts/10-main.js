@@ -8,7 +8,7 @@ function toSection(v, glide){
 const pageNow = () => { const v = location.hash.slice(1); return Object.hasOwn(VIEWS, v) ? v : "home"; };
 function show(move = true){
   const v = pageNow(), glide = $("#view-home").offsetHeight && scrollY < $("#view-home").offsetHeight * .6;
-  $("dialog[open]")?.close();
+  $$("dialog[open]").forEach(d => d.close());
   for (const k in VIEWS) $("#view-" + k).hidden = k !== v && k !== "home";
   $$(".tabs a,.floats a").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   $(".tabs [aria-current]")?.scrollIntoView({ block:"nearest", inline:"center" });

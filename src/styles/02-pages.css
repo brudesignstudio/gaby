@@ -136,6 +136,8 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
 
 /* Interviews */
 #rec{width:min(880px,calc(100vw - 24px))}
+#doc{width:min(800px,calc(100vw - 24px));padding-top:0}#doc:not(:modal){z-index:13}
+#doc .panel-h{position:sticky;top:0;z-index:1;margin-inline:-24px;padding:16px 24px;background:var(--surface);border-bottom:1px solid var(--line)}#doc .panel-h .btn{margin-block:0}
 #kit,#kit section{display:grid;gap:14px}#kit section{padding-top:18px;border-top:1px solid var(--line)}#kit .panel-h .btn{margin-block:0}
 .meet{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .meet-in{display:grid;grid-template-columns:1.5fr 1.2fr 1.1fr 1fr;gap:12px}
