@@ -1,9 +1,10 @@
-/* G.A.B.Y.'s colors: navy blue ground, orange for anything to act on, brown for whatever is raised, picked or secondary.
+/* G.A.B.Y.'s colors: navy blue ground, orange for anything to act on, warm brown for whatever is raised or secondary. The surfaces are glass (03-glass.css).
    Resumes stay on white paper. */
 :root{
-  --bg:#0A1630; --surface:#112145; --raised:#51341F; --field:#0B1935; --ink:#F7F0E8; --muted:#B3BCD0; --line:rgba(198,150,108,.26); --line-2:rgba(205,158,116,.5);
-  --orange:#FF8A1F; --orange-hi:#FFA24D; --on-orange:#221003; --soft:#5C3A21; --tan:#F0BE8C; --brown:#C48A58;
-  --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --bg:#0A1630; --surface:rgba(255,255,255,.08); --raised:rgba(236,190,148,.2); --field:rgba(5,11,28,.46); --inset:rgba(255,255,255,.055); --ink:#F8F5F0; --muted:#C3CADB; --line:rgba(255,255,255,.12); --line-2:rgba(255,255,255,.24);
+  --tint:rgba(17,30,66,.52); --rim:inset 0 1px 1px rgba(255,255,255,.12),inset 0 -8px 22px rgba(255,255,255,.025); --drop:0 14px 40px rgba(2,6,18,.3);
+  --orange:#FF8A1F; --orange-hi:#FFA24D; --on-orange:#221003; --soft:rgba(255,150,60,.17); --tan:#F0BE8C; --brown:#C48A58;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif; --body:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -54,7 +55,7 @@ input:not([type=checkbox],[type=radio],[type=file]),textarea,select{width:100%;b
 textarea{resize:vertical;line-height:1.5;font-size:15px}
 input:hover,textarea:hover,select:hover{border-color:rgba(225,180,138,.8)}
 input:focus,textarea:focus,select:focus{border-color:var(--orange);outline:2px solid var(--soft);outline-offset:0}
-::placeholder{color:#8D99B4;opacity:1}
+::placeholder{color:#9AA6C1;opacity:1}
 .hint{color:var(--muted);font-size:14px;max-width:62ch}
 .status{font-size:15px;color:var(--tan)}.status:empty{display:none}
 

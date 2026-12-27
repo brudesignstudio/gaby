@@ -18,23 +18,52 @@ const weekStart = s => shift(s, -((fromISO(s).getDay() + 6) % 7));   // weeks st
 
 function renderDashboard(){
   const A = S.apps, box = $("#dash"), tiles = $("#tiles"); box.hidden = tiles.hidden = !A.length; $(".finder").hidden = !A.length; if (!A.length) return;
-  tiles.innerHTML = Object.entries(STAGES).map(([k, n]) => `<button type="button" class="tile s-${k}" data-stage="${k}" aria-pressed="${FILTER === k}"><b>${A.filter(a => a.stage === k).length}</b><span>${n}</span></button>`).join("");
+  tiles.innerHTML = Object.entries(STAGES).map(([k, n]) => `<button type="button" class="tile s-${k}" data-stage="${k}" aria-pressed="${FILTER === k}"><b>${A.filter(a => a.stage === k).length}</b><span>${n}</span><i class="share" style="--n:${A.filter(a => a.stage === k).length / A.length * 100}%"></i></button>`).join("");
   const wk = weekStart(today()), weeks = Array.from({ length:8 }, (_, i) => shift(wk, (i - 7) * 7)).map(w => ({ w, n:A.filter(a => weekStart(a.date) === w).length }));
   const now = weeks.at(-1).n, top = Math.max(1, ...weeks.map(x => x.n)), back = A.filter(heardBack).length;
-  box.innerHTML = `<div class="dash-week"><p class="big">${now}</p><p>${now === 1 ? "application" : "applications"} this week. ${A.length} in all, and ${back ? `${back} heard back (${Math.round(back / A.length * 100)}%)` : "no replies yet"}.</p>
-    <figure><figcaption>Applications per week</figcaption><ol class="bars">${weeks.map((x, i) => `<li tabindex="0" aria-label="Week of ${fmtDay(x.w)}: ${x.n}"><span class="bar" style="height:${x.n / top * 72}px"></span><em>${i === 7 ? "This week" : i % 2 ? fromISO(x.w).toLocaleDateString("en-US", { month:"short", day:"numeric" }) : ""}</em><span class="tip">Week of ${fromISO(x.w).toLocaleDateString("en-US", { month:"short", day:"numeric" })}<b>${x.n}</b></span></li>`).join("")}</ol></figure></div>`;
+  const rate = back / A.length, C = 2 * Math.PI * 50, n = k => A.filter(a => k.includes(a.stage)).length, facts = [["Heard back", back], ["In interviews", n(INTERVIEWING)], ["Offers", n(["offer"])], ["Still waiting", n(["applied"])]];
+  box.innerHTML = `<section class="panel dash-week"><h2 class="w-h">This week</h2><p class="big">${now}</p><p>${now === 1 ? "application" : "applications"} this week,<br>${A.length} in all</p>
+    <figure><figcaption class="sr">Applications per week</figcaption><ol class="bars">${weeks.map((x, i) => `<li tabindex="0" aria-label="Week of ${fmtDay(x.w)}: ${x.n}"><span class="bar" style="height:${x.n / top * 100}%"></span><em>${i === 7 ? "This week" : i % 2 ? fromISO(x.w).toLocaleDateString("en-US", { month:"short", day:"numeric" }) : ""}</em><span class="tip">Week of ${fromISO(x.w).toLocaleDateString("en-US", { month:"short", day:"numeric" })}<b>${x.n}</b></span></li>`).join("")}</ol></figure></section>
+    <section class="panel w-reply"><h2 class="w-h">Replies</h2><div class="ring" role="img" aria-label="${Math.round(rate * 100)}% heard back"><svg viewBox="0 0 118 118" aria-hidden="true"><circle cx="59" cy="59" r="50"/>${rate ? `<circle class="arc" cx="59" cy="59" r="50" stroke-dasharray="${rate * C} ${C}"/>` : ""}</svg><b aria-hidden="true">${Math.round(rate * 100)}%</b></div>
+      <ul class="facts">${facts.map(([l, v]) => `<li>${l}<b>${v}</b></li>`).join("")}</ul></section>
+    <section class="panel w-cal" id="w-cal"></section><section class="panel w-next" id="w-next"></section>`;
+  renderAgenda();
 }
+/* Everything with a date on it: appointments still to come, and follow-ups, including late ones */
+const dated = () => S.apps.flatMap(a => [
+  ...a.meets.filter(m => m.date && m.time && +meetStart(m) + m.mins * 6e4 > Date.now()).map(m => ({ a, date:m.date, at:+meetStart(m), what:MEETS[m.kind], when:fmtTime(m) })),
+  ...(a.next && !["rejected", "filled"].includes(a.stage) ? [{ a, date:a.next, at:+fromISO(a.next), what:"Follow up", when:a.next < today() ? "Overdue" : "", late:a.next < today() }] : [])
+]).sort((x, y) => x.at - y.at);
+let CAL = 0, DAY_ON = "";   // months from this one, and the day picked on the calendar
+function renderAgenda(){
+  const all = dated(), t = fromISO(today()), first = new Date(t.getFullYear(), t.getMonth() + CAL, 1), start = shift(iso(first), -first.getDay()), month = first.getMonth(); if (DAY_ON && !all.some(x => x.date === DAY_ON)) DAY_ON = "";
+  const weeks = Math.ceil((first.getDay() + new Date(first.getFullYear(), month + 1, 0).getDate()) / 7), arrow = (n, d, l) => `<button type="button" class="nav" data-month="${n}" aria-label="${l}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
+  $("#w-cal").innerHTML = `<h2 class="w-h"><b aria-live="polite">${first.toLocaleDateString("en-US", { month:"long", year:"numeric" })}</b><div>${arrow(-1, "m14.500 6-6 6 6 6", "Month before")}${arrow(1, "m9.500 6 6 6-6 6", "Month after")}</div></h2>
+    <div class="cal">${["S", "M", "T", "W", "T", "F", "S"].map(d => `<span class="dow" aria-hidden="true">${d}</span>`).join("")}${Array.from({ length:weeks * 7 }, (_, i) => { const d = shift(start, i), n = all.filter(x => x.date === d).length, cls = `d${d === today() ? " now" : ""}${fromISO(d).getMonth() === month ? "" : " out"}`;
+      return n ? `<button type="button" class="${cls}" data-date="${d}" aria-pressed="${d === DAY_ON}" aria-label="${fmtDay(d)}, ${plural(n, "thing")} to do">${fromISO(d).getDate()}</button>` : `<span class="${cls}">${fromISO(d).getDate()}</span>`; }).join("")}</div>
+    <p class="key">Appointment or follow-up</p>`;
+  const list = DAY_ON ? all.filter(x => x.date === DAY_ON) : all.slice(0, 4);
+  $("#w-next").innerHTML = `<h2 class="w-h">${DAY_ON ? fmtDay(DAY_ON) : "Up next"}${DAY_ON ? '<button type="button" class="link" data-allnext>Show what\'s next</button>' : all.length > 4 ? `<span>${all.length - 4} more on the calendar</span>` : ""}</h2>
+    ${list.length ? `<ul class="ups">${list.map(x => `<li><button type="button" data-rec="${x.a.id}"><span class="date"><small>${fromISO(x.date).toLocaleDateString("en-US", { month:"short" })}</small><b>${fromISO(x.date).getDate()}</b></span><span class="what"><b>${esc(x.a.company || x.a.title || "Untitled job")}</b><span>${x.what}${x.a.title && x.a.company ? `, ${esc(x.a.title)}` : ""}</span></span><span class="when${x.late ? " late" : ""}">${[x.date === today() ? "Today" : x.date === shift(today(), 1) ? "Tomorrow" : "", x.when].filter(Boolean).join(", ")}</span></button></li>`).join("")}</ul>` : "<p>Nothing scheduled. Appointments and follow-up dates you add to a job show up here.</p>"}`;
+}
+$("#dash").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const { month, date, rec } = b.dataset;
+  if (rec) return openApp(rec);
+  if (month) CAL += +month; else if (date) DAY_ON = DAY_ON === date ? "" : date; else if ("allnext" in b.dataset) DAY_ON = "";
+  renderAgenda(); $(month ? `[data-month="${month}"]` : date ? `[data-date="${date}"]` : "#w-next button")?.focus({ preventScroll:true });
+});
 /* The job post opens straight from the preview. Without a link saved, the button goes to the box for it. */
 const postBtn = a => { const u = safeUrl(a.url), name = esc([a.title, a.company].filter(Boolean).join(" at ") || "this job"); return u ? `<a class="btn post" href="${esc(u)}" target="_blank" rel="noopener" draggable="false" aria-label="Open the job post for ${name}">Open job post</a>` : `<button type="button" class="btn quiet post" data-addlink aria-label="Add a link for ${name}">Add job link</button>`; };
 /* Days since the status last changed. For a job still in Applied, that's the day it was sent. */
 const stageDays = a => Math.max(0, daysSince(a.log.at(-1).date));
 const daysWords = a => stageDays(a) ? `${plural(stageDays(a), "day")} since the last status change` : "Status changed today";
 const daysBadge = a => { const n = stageDays(a), full = daysWords(a); return `<span class="days" title="${full}"><span aria-hidden="true">${n ? plural(n, "day") : "Today"}</span><span class="sr">${full}</span></span>`; };
+const initials = s => (s.match(/[\p{L}\p{N}]+/gu) || ["?"]).slice(0, 2).map(w => w[0].toUpperCase()).join("");
 /* One job, the same in the list and on the board: company, title, the job post. Clicking anywhere but the button opens the record. */
 function appCard(a){
   const m = nextMeet(a), quiet = a.stage === "applied" ? daysSince(a.date) : 0, due = a.next && a.next <= today() && !["rejected", "filled"].includes(a.stage);
   const soon = m && (!due || m.date <= today()), tag = soon ? `${MEETS[m.kind]} ${m.date === today() ? "today" : fmtDay(m.date)}, ${fmtTime(m)}` : due ? `Follow up ${a.next === today() ? "today" : "was due " + fmtDay(a.next)}` : quiet >= 7 ? `${quiet} days, no word yet` : `Applied ${{ 0:"today", 1:"yesterday" }[daysSince(a.date)] || fmtDay(a.date)}`;
-  return `<li class="app" data-id="${a.id}"${S.appView === "board" ? ' draggable="true"' : ""}>${daysBadge(a)}<div class="app-main" role="button" tabindex="0" data-open><b>${esc(a.company || "No company")}</b><span>${esc(a.title || "Untitled job")}</span></div><span class="app-tag${due || soon ? " due" : ""}">${esc(tag)}</span>${postBtn(a)}</li>`;
+  return `<li class="app" data-id="${a.id}"${S.appView === "board" ? ' draggable="true"' : ""}><span class="mono" aria-hidden="true">${esc(initials(a.company || a.title))}</span>${daysBadge(a)}<div class="app-main" role="button" tabindex="0" data-open><b>${esc(a.company || "No company")}</b><span>${esc(a.title || "Untitled job")}</span></div><span class="app-tag${due || soon ? " due" : ""}">${esc(tag)}</span>${postBtn(a)}</li>`;
 }
 function renderList(){
   const q = FIND.toLowerCase().trim(), list = S.apps.filter(a => (!FILTER || a.stage === FILTER) && (!q || (a.company + " " + a.title).toLowerCase().includes(q))), box = $("#app-list"), board = S.appView === "board";

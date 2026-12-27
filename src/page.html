@@ -1,8 +1,13 @@
-<canvas id="stars" aria-hidden="true"></canvas>
+<canvas id="scene" aria-hidden="true"></canvas><canvas id="stars" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lenses"></defs>
+  <symbol id="i-rig" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.4 15.4 5.1 5.1"/></symbol>
+  <symbol id="i-resume" viewBox="0 0 24 24"><path d="M6.5 3h7.2L19 8.3V19a2 2 0 0 1-2 2H6.500a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM13.500 3.200V8.500h5.300M8.200 12.800h7M8.200 16.500h4.500"/></symbol>
+  <symbol id="i-match" viewBox="0 0 24 24"><path d="M20.500 10.200A8.700 8.700 0 1 1 16 4.300M8.300 11.500l3.500 3.500 8.700-9.300"/></symbol>
+  <symbol id="i-tracker" viewBox="0 0 24 24"><rect x="3" y="7.500" width="18" height="12.500" rx="2.500"/><path d="M8.500 7.500V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.500M3 12.500c5.500 2.700 12.500 2.700 18 0"/></symbol></svg>
 <header class="top" id="top">
   <a class="brand" href="#home" aria-label="G.A.B.Y., Get A Better Yield. Home"><img src="icons/logo.png?v=4" width="44" height="44" alt=""><span class="brand-words"><b>G.A.B.Y.</b><small><i>G</i>et <i>A</i> <i>B</i>etter <i>Y</i>ield</small></span></a>
   <nav class="tabs" aria-label="Pages">
-    <a href="#rig">RIG</a><a href="#resume">My Resume</a><a href="#match">Job Match</a><a href="#tracker">Applications</a>
+    <a href="#rig"><svg class="ico" aria-hidden="true"><use href="#i-rig"/></svg><span>RIG</span></a><a href="#resume"><svg class="ico" aria-hidden="true"><use href="#i-resume"/></svg><span>My Resume</span></a><a href="#match"><svg class="ico" aria-hidden="true"><use href="#i-match"/></svg><span>Job Match</span></a><a href="#tracker"><svg class="ico" aria-hidden="true"><use href="#i-tracker"/></svg><span>Applications</span></a>
   </nav>
   <div class="top-end"><button type="button" class="pill" id="mic-pill" aria-label="Voice commands are on. Turn them off" hidden>Listening</button><button type="button" class="pill" id="talk-pill" hidden>Click to hear me</button><button type="button" class="pill plain" id="demo-exit" hidden>Exit demo</button>
   <button type="button" class="btn quiet gear" id="open-set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><span>Settings</span></button></div>
@@ -25,10 +30,10 @@
     <canvas id="mind" aria-hidden="true"></canvas>
     <button type="button" id="ask" aria-label="Ask G.A.B.Y. Opens the chat"><span>Ask G.A.B.Y.</span></button>
     <nav class="floats" aria-label="Sections">
-      <a href="#rig"><b>RIG</b><small>Find the jobs</small></a>
-      <a href="#resume"><b>My Resume</b><small>What you bring</small></a>
-      <a href="#match"><b>Job Match</b><small>Is it worth applying?</small></a>
-      <a href="#tracker"><b>Applications</b><small>Where they stand</small></a>
+      <a href="#rig"><span class="app-ico"><svg class="ico" aria-hidden="true"><use href="#i-rig"/></svg></span><b>RIG</b><small>Find the jobs</small></a>
+      <a href="#resume"><span class="app-ico"><svg class="ico" aria-hidden="true"><use href="#i-resume"/></svg></span><b>My Resume</b><small>What you bring</small></a>
+      <a href="#match"><span class="app-ico"><svg class="ico" aria-hidden="true"><use href="#i-match"/></svg></span><b>Job Match</b><small>Is it worth applying?</small></a>
+      <a href="#tracker"><span class="app-ico"><svg class="ico" aria-hidden="true"><use href="#i-tracker"/></svg></span><b>Applications</b><small>Where they stand</small></a>
     </nav>
   </div>
 </section>
@@ -127,7 +132,7 @@
 <section id="view-tracker" class="view" hidden>
   <div class="head"><h1>Your applications</h1><button type="button" class="btn primary" id="app-add">Add an application</button></div>
   <div class="tiles" id="tiles" role="group" aria-label="Show one status"></div>
-  <div class="panel dash" id="dash"></div>
+  <div class="dash" id="dash"></div>
   <div class="finder"><label class="sr" for="app-find">Search applications</label><input id="app-find" type="search" placeholder="Search company or title"><button type="button" class="btn quiet" id="app-all" hidden>Show every status</button><div class="seg" id="app-view" role="group" aria-label="How to show them"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="board" aria-pressed="false">Board</button></div></div>
   <div id="app-list"></div>
 </section>
