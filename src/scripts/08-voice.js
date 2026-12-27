@@ -104,7 +104,9 @@ function listen(){
 document.addEventListener("visibilitychange", () => { if (document.hidden){ const r = rec; rec = null; try { r?.abort(); } catch(_){} } else listen(); });
 
 /* ---------- What the words mean. Only a whole matching sentence counts, so ordinary talk nearby does nothing ---------- */
-const STAGE_WORDS = [[/^applied$/, "applied"], [/^phone screens?$/, "screen"], [/^interview(s|ing)?$/, "interview"], [/^offer(s|ed)?$/, "offer"], [/^reject(ed|ions?)$/, "rejected"], [/^withdr(ew|awn)$/, "withdrew"]];
+const STAGE_WORDS = [[/^applied$/, "applied"], [/^(initial|first)( interviews?| round)?$|^phone screens?$/, "screen"], [/^mid(dle)?[ -]?stages?$|^interview(s|ing)?$/, "interview"], [/^final( interviews?| round| stages?)?$/, "final"], [/^offer(s|ed)?$/, "offer"], [/^reject(ed|ions?)$/, "rejected"], [/^(job )?filled$/, "filled"]];
+const STAGE_SAID = "applied|(?:initial|first|final)(?: interviews?| round)?|final stages?|phone screens?|mid(?:dle)?[ -]?stages?|interviews?|interviewing|offers?|offered|rejected|rejections?|(?:job )?filled";
+const MOVE_TO = new RegExp(`^(?:mark|move|set|change) (.+?) (?:as|to) (${STAGE_SAID})$`), SHOW_STAGE = new RegExp(`^show (?:me )?(?:my |the )?(all|everything|${STAGE_SAID})(?: (?:jobs|applications|stages))?$`);
 const stageOf = w => STAGE_WORDS.find(([re]) => re.test(w))?.[1];
 const PLACES = { home:"home", rig:"rig", "job search":"rig", resume:"resume", "job match":"match", application:"tracker", applications:"tracker", tracker:"tracker", dashboard:"tracker", settings:"settings" };
 function parseCommand(heard){
@@ -118,7 +120,7 @@ function parseCommand(heard){
   if (is(/^(unmute|turn on (the |your )?(voice|audio|sound)|turn (the |your )?(voice|audio|sound) on)$/)) return cmd("voice", true);
   if (is(/^(help|what can (i|you) (say|do))$/)) return cmd("help");
   if (is(/^(exit|end|stop|leave|close) (the )?(demo|tour)$/)) return cmd("demo-end");
-  if (is(/^(start|play|run|show)( me)? (the |a )?(demo|tour)$/)) return cmd("demo");
+  if (is(/^(start|play|run|show|open|take)( me)? (the |a )?(demo|tour)$/)) return cmd(m[4] === "tour" ? "tour-start" : "demo");
   if (is(/^(next|back|pause|play|continue)$/)) return cmd("tour", m[1]);
   if (is(/^(?:set|change|make) (?:the |my )?(role|job title|industry|location|city) (?:to|as) (.+)$/)) return cmd("field", { key:{ role:"role", "job title":"role", industry:"industry" }[m[1]] || "location", value:o.slice(-m[2].length) });
   if (is(/^(build|make|write|create) (my |the |a )?(job |boolean )?(search|boolean)$/)) return cmd("build");
@@ -130,8 +132,8 @@ function parseCommand(heard){
   if (is(/^(download|save) (my |the )?(tailored )?(resume|pdf)$/)) return cmd("pdf");
   if (is(/^(download|save) (my |the )?(cover )?letter( pdf)?$/)) return cmd("letter");
   if (is(/^i( have|'ve)? applied( to (this|it)( job| one)?)?$/)) return cmd("applied");
-  if (is(/^(?:mark|move|set|change) (.+?) (?:as|to) (applied|phone screen|interview(?:ing)?|offer(?:ed)?|rejected|withdrew|withdrawn)$/)) return cmd("stage", { who:m[1], stage:stageOf(m[2]) });
-  if (is(/^show (?:me )?(?:my |the )?(all|everything|applied|phone screens?|interviews?|interviewing|offers?|rejected|rejections?|withdrawn|withdrew)(?: (?:jobs|applications|stages))?$/)) return cmd("filter", stageOf(m[1]) || "");
+  if (is(MOVE_TO)) return cmd("stage", { who:m[1], stage:stageOf(m[2]) });
+  if (is(SHOW_STAGE)) return cmd("filter", stageOf(m[1]) || "");
   if (is(/^(how am i doing|how many (jobs|applications).*|give me an update)$/)) return cmd("status");
   if (is(/^(what's next|whats next|what is next|what should i do( next)?)$/)) return cmd("next");
   if (is(/^(save|make|create) (a |my )?back ?up$/)) return cmd("backup");
@@ -165,12 +167,12 @@ function hear(heard){
 function runCommand(c){
   const a = c.arg, j = S.job, r = j.result;
   // Moving around by voice pauses the tour, so the two don't fight over the page
-  if (TOUR.on && !["tour", "demo", "demo-end", "voice", "mic-off", "hush"].includes(c.do)) pauseTour();
+  if (TOUR.on && !["tour", "tour-start", "demo", "demo-end", "voice", "mic-off", "hush"].includes(c.do)) pauseTour();
   const act = {
     hush, "mic-off":() => { setMic(false); reply("Voice commands are off. Turn them back on in Settings."); },
     voice:() => { setVoice(a); a ? reply("My voice is back on.") : toast("G.A.B.Y.'s voice is off"); },
     help:() => { openSettings(); $("#say-list").open = true; $("#say-list").scrollIntoView({ block:"center" }); say("Here's what you can say."); },
-    demo:startDemo, "demo-end":() => { if (DEMO) exitDemo(); }, tour:() => { if (TOUR.on) ({ next:() => stepTour(1), back:() => stepTour(-1), pause:pauseTour, play:resumeTour, continue:resumeTour })[a](); },
+    demo:openDemo, "tour-start":startTour, "demo-end":() => { if (DEMO) exitDemo(); }, tour:() => { if (TOUR.on) ({ next:() => stepTour(1), back:() => stepTour(-1), pause:pauseTour, play:resumeTour, continue:resumeTour })[a](); },
     field:() => { S.rig[a.key] = a.value.charAt(0).toUpperCase() + a.value.slice(1); save("rig"); go("rig"); reply(`${{ role:"Role", industry:"Industry", location:"Location" }[a.key]} is ${S.rig[a.key]}.`); },
     build:() => voiceOpen($("#rig-open"), "rig", llm().name), score:() => voiceOpen($("#job-open"), "match", `${llm().name}. The prompt is copied, so paste it in`),
     board:() => S.rig.bool ? voiceOpen($("#go-" + a), "rig", BOARDS[a]) : reply("There's no search saved yet. Say, build my search."),
@@ -184,10 +186,10 @@ function runCommand(c){
       const w = a.who.replace(/^(the|my) /, ""), hits = S.apps.filter(x => (x.company + " " + x.title).toLowerCase().includes(w));
       if (hits.length !== 1) return reply(hits.length ? `${hits.length} applications match ${w}. Say the company's name.` : `I can't find ${w} in your applications.`);
       const x = hits[0], was = [x.stage, structuredClone(x.log)]; setStage(x, a.stage); go("tracker");
-      reply(`${x.company || x.title} is now ${STAGES[x.stage].toLowerCase()}.`, 7000, { label:"Undo", fn:() => { [x.stage, x.log] = was; save("apps"); renderTracker(); } });
+      reply(`${x.company || x.title} moved to ${STAGES[x.stage]}.`, 7000, { label:"Undo", fn:() => { [x.stage, x.log] = was; save("apps"); renderTracker(); } });
     },
-    filter:() => { FILTER = a; go("tracker"); const n = a ? S.apps.filter(x => x.stage === a).length : S.apps.length; reply(a ? `${plural(n, "application")} in ${STAGES[a].toLowerCase()}.` : `All ${plural(n, "application")}.`); },
-    status:() => { const n = S.apps.length, live = S.apps.filter(x => ["screen", "interview"].includes(x.stage)).length, off = S.apps.filter(x => x.stage === "offer").length, wk = S.apps.filter(x => weekStart(x.date) === weekStart(today())).length; reply(n ? `${plural(wk, "application")} this week and ${n} in all. ${live} in interviews${off ? `, and ${plural(off, "offer")}` : ""}.` : "No applications yet. Let's find you one."); },
+    filter:() => { FILTER = a; go("tracker"); const n = a ? S.apps.filter(x => x.stage === a).length : S.apps.length; reply(a ? `${plural(n, "application")} in ${STAGES[a]}.` : `All ${plural(n, "application")}.`); },
+    status:() => { const n = S.apps.length, live = S.apps.filter(x => INTERVIEWING.includes(x.stage)).length, off = S.apps.filter(x => x.stage === "offer").length, wk = S.apps.filter(x => weekStart(x.date) === weekStart(today())).length; reply(n ? `${plural(wk, "application")} this week and ${n} in all. ${live} in interviews${off ? `, and ${plural(off, "offer")}` : ""}.` : "No applications yet. Let's find you one."); },
     next:() => { const [line, , to] = nextStep(); go(to); reply(line); },
     backup:() => saveBackup(false), close:() => $("dialog[open]") ? $("dialog[open]").close() : closeChat(), agenda, find:() => findRecords(a.q, a.open),
     go:() => { if (a === "settings") return $("#set").open || openSettings(); go(a); },

@@ -17,7 +17,7 @@ function show(move = true){
 }
 /* The one thing worth doing next, worked out from what's saved */
 function nextStep(){
-  const due = S.apps.filter(a => a.next && a.next <= today()), live = S.apps.filter(a => ["screen", "interview"].includes(a.stage)), wk = S.apps.filter(a => weekStart(a.date) === weekStart(today())).length;
+  const due = S.apps.filter(a => a.next && a.next <= today()), live = S.apps.filter(a => INTERVIEWING.includes(a.stage)), wk = S.apps.filter(a => weekStart(a.date) === weekStart(today())).length;
   if (!S.cv.text.trim()) return ["Let's start with your resume. Everything else builds on it.", "Add my resume", "resume"];
   const [soon] = S.apps.map(a => ({ a, m:nextMeet(a) })).filter(x => x.m && x.m.date <= shift(today(), 2)).sort((x, y) => meetStart(x.m) - meetStart(y.m));
   if (soon) return [`${MEETS[soon.m.kind]} with ${soon.a.company || soon.a.title} ${{ 0:"today", 1:"tomorrow" }[-daysSince(soon.m.date)] || "on " + fmtDay(soon.m.date)} at ${fmtTime(soon.m)}. Let's get you ready.`, "See my applications", "tracker"];
@@ -34,7 +34,7 @@ function renderHome(){
   $("#hi").textContent = `Good ${part}, ${S.user}.`; $("#hi-sub").textContent = line;
   $("#home-next").innerHTML = `<div class="row"><a class="btn primary" href="#${to}">${esc(label)}</a></div>`;
 }
-$("#name-form").addEventListener("submit", e => { e.preventDefault(); const n = $("#name-in").value.trim(); if (!n){ $("#name-in").focus(); return; } if (isDemoName(n)){ $("#name-in").value = ""; startDemo(); return; } S.user = n; save("user"); renderHome(); MIND.kick(); say(`${$("#hi").textContent} ${$("#hi-sub").textContent}`); navigator.storage?.persist?.().catch(() => {}); });
+$("#name-form").addEventListener("submit", e => { e.preventDefault(); const n = $("#name-in").value.trim(); if (!n){ $("#name-in").focus(); return; } if (isDemoName(n)){ $("#name-in").value = ""; openDemo(); return; } S.user = n; save("user"); renderHome(); MIND.kick(); say(`${$("#hi").textContent} ${$("#hi-sub").textContent}`); navigator.storage?.persist?.().catch(() => {}); });
 $("#home-restore").addEventListener("click", () => { openSettings(); $("#bk-drop").scrollIntoView({ block:"center" }); $("#bk-file").focus(); });
 function renderAll(move){ if (CHAT.desk !== DEMO){ closeChat(); resetChat(); } applyLLM(); show(move); }
 
@@ -53,4 +53,4 @@ renderAll(); paintSound(); listen(); greet();
 // Fonts can change her height as they load, so line the section up again unless they've already scrolled
 { const at = scrollY; document.fonts?.ready.then(() => { if (scrollY === at && pageNow() !== "home") toSection(pageNow()); }); }
 if (!DEMO){ setInterval(checkReminder, 30000); setTimeout(checkReminder, 1500); document.addEventListener("visibilitychange", () => { if (!document.hidden) checkReminder(); }); }
-if (DEMO) window.GABY_TEST = { S, HIST, VOICE, CHAT, closeChat, say, searchDesk, ask, calEvent, googleUrl, outlookUrl, icsText, interviewPrompt, cleanMeet, clearPage, openApp, parseCommand, hear, STEPS, isDemoName, cleanBoolean, splitLocation, parseReply, scrub, guessContact, guessAuth, readDocx, readResume, readBackup, backupBlob, layoutResume, writePDF, fileName, coverPrompt, readLetter, parseLetter, layoutLetter, textWidth, boardUrls, llmUrl, LLMS, cleanResult, scoreWords, reminderDue, nagDue, bkName, normalize, scorePrompt, tailorPrompt, rigPrompt, isOwnPrompt, safeUrl, DEMO_RESUME };
+if (DEMO) window.GABY_TEST = { S, HIST, VOICE, CHAT, closeChat, say, searchDesk, ask, calEvent, googleUrl, outlookUrl, icsText, interviewPrompt, cleanMeet, clearPage, openApp, parseCommand, hear, STEPS, isDemoName, demoApps, openDemo, TOUR, cleanBoolean, splitLocation, parseReply, scrub, guessContact, guessAuth, readDocx, readResume, readBackup, backupBlob, layoutResume, writePDF, fileName, coverPrompt, readLetter, parseLetter, layoutLetter, textWidth, boardUrls, llmUrl, LLMS, cleanResult, scoreWords, reminderDue, nagDue, bkName, normalize, scorePrompt, tailorPrompt, rigPrompt, findPrompt, STAGES, money, setAppView, isOwnPrompt, safeUrl, DEMO_RESUME };

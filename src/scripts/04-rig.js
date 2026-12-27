@@ -88,6 +88,11 @@ $("#rig-form").addEventListener("submit", e => { e.preventDefault(); $("#rig-ope
 $("#rig-form").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input") && !e.isComposing){ e.preventDefault(); $("#rig-open").click(); } });
 handOff($("#rig-open"), { ready:rigReady, prompt:rigPrompt, inUrl:true });
 $("#rig-copy").addEventListener("click", () => copyPrompt(rigReady, rigPrompt));
+/* For anyone who doesn't know their RIG yet: the resume goes to the AI, which asks questions first and then suggests three directions. It has a resume in it, so it goes by clipboard. */
+const findPrompt = () => fill(PROMPTS["find-rig"], jobVars());
+const findReady = () => { if (S.cv.text.trim()) return true; toast("Add your resume first, so there's something to go on", 6000, { label:"Go to My Resume", fn:() => { location.hash = "resume"; } }); return false; };
+handOff($("#find-open"), { ready:findReady, prompt:findPrompt });
+$("#find-copy").addEventListener("click", () => copyPrompt(findReady, findPrompt));
 $("#rig-paste").addEventListener("click", () => pasteInto($("#r-answer")));
 answerBox($("#r-answer"), useBoolean, t => /\)\s*AND\s*\(/i.test(t));
 $("#rig-copy-bool").addEventListener("click", async () => toast(await copyText(S.rig.bool) ? "Search copied. Paste it into any job board." : "Copying was blocked. Select the search and copy it."));

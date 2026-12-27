@@ -12,7 +12,7 @@ const IOS_SAFARI = IOS && !HOME_APP && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|GSA
 
 /* Every saved thing and its empty shape. Loading always goes through these, so an old or damaged backup can't break a page. */
 const SHAPES = {
-  user: "", llm: "chatgpt", look: "brain",
+  user: "", llm: "chatgpt", look: "brain", appView: "list",
   cv: { file:"", text:"", extra:"", name:"", email:"", phone:"", city:"", link:"", auth:"US Citizen" },
   rig: { role:"", industry:"", location:"", bool:"", answer:"" },
   job: { company:"", title:"", url:"", about:"", jd:"", result:null, resume:"", checks:"", reply:"", appId:"", cover:false, letter:"", letterKey:"" },
@@ -20,7 +20,7 @@ const SHAPES = {
   sound: { voice:true, mic:false },
   backup: { on:true, time:"17:00", lastAt:0, changedAt:0, file:"", alerted:"", often:true, dirtyAt:0, nagAt:0 }   // dirtyAt: the first change since the last backup. nagAt: the last reminder
 };
-const APP_SHAPE = { id:"", company:"", title:"", url:"", date:"", stage:"applied", log:[], scores:null, about:"", jd:"", resume:"", letter:"", notes:"", next:"", contacts:[], meets:[], prep:"" };
+const APP_SHAPE = { id:"", company:"", title:"", url:"", date:"", stage:"applied", log:[], scores:null, about:"", jd:"", resume:"", letter:"", notes:"", next:"", salary:{ kind:"", low:"", high:"", amount:"" }, contacts:[], meets:[], prep:"" };
 const shaped = (shape, v) => {
   const out = structuredClone(shape);
   if (v && typeof v === "object") for (const k in shape) if (v[k] != null && (shape[k] === null ? typeof v[k] === "object" : typeof v[k] === typeof shape[k])) out[k] = v[k];
@@ -32,8 +32,13 @@ function cleanApp(a){
   x.id = /^[\w-]+$/.test(x.id) ? x.id : newId();
   if (!isDate(x.date)) x.date = today();
   if (!isDate(x.next)) x.next = "";
+  // "Withdrew" was a status until 2026-12-27. Those jobs are closed, so they sit in Job Filled, with a note that says what really happened.
+  const old = l => l?.stage === "withdrew" ? { ...l, stage:"filled" } : l;
+  if (x.stage === "withdrew"){ x.stage = "filled"; x.notes = [x.notes.trim(), "I withdrew from this one."].filter(Boolean).join("\n"); }
   if (!STAGES[x.stage]) x.stage = "applied";
-  x.log = Array.isArray(x.log) ? x.log.filter(l => l && STAGES[l.stage] && isDate(l.date)).map(l => ({ stage:l.stage, date:l.date })) : [];
+  x.salary = shaped(APP_SHAPE.salary, x.salary); if (!PAY[x.salary.kind]) x.salary.kind = "";
+  for (const k of ["low", "high", "amount"]) x.salary[k] = money(x.salary[k]);
+  x.log = Array.isArray(x.log) ? x.log.map(old).filter(l => l && STAGES[l.stage] && isDate(l.date)).map(l => ({ stage:l.stage, date:l.date })) : [];
   if (!x.log.length) x.log = [{ stage:x.stage, date:x.date }];
   x.scores = cleanScores(x.scores);
   x.contacts = Array.isArray(x.contacts) ? x.contacts.map(cleanPerson) : []; x.meets = Array.isArray(x.meets) ? x.meets.map(cleanMeet) : [];

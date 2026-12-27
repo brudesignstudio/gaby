@@ -1,7 +1,7 @@
 /* ---------- Settings: which AI, backups, the daily reminder, restore ----------
    A backup is every saved thing as gzipped JSON, named like 122526-backup.gaby. Backups are never replaced or deleted. */
 const setDlg = $("#set"), GZIP = "CompressionStream" in window;
-const DATA = Object.keys(SHAPES).filter(k => !["backup", "sound", "look"].includes(k));   // the reminder, voice, mic and how she looks belong to this computer, not the backup
+const DATA = Object.keys(SHAPES).filter(k => !["backup", "sound", "look", "appView"].includes(k));   // the reminder, voice, mic, how she looks and list or board belong to this computer, not the backup
 const bkName = (d = new Date()) => [d.getMonth() + 1, d.getDate(), d.getFullYear() % 100].map(n => String(n).padStart(2, "0")).join("") + "-backup.gaby";
 
 async function backupBlob(at = Date.now()){
@@ -37,7 +37,7 @@ $("#open-set").addEventListener("click", openSettings);
 function setLook(look){ S.look = look; save("look"); MIND.kick(); }
 $("#set-llm").addEventListener("change", e => { S.llm = e.target.value; save("llm"); applyLLM(); renderMatch(); toast(`Prompts now open in ${llm().name}`); });
 $("#bk-save").addEventListener("click", () => saveBackup(false));
-$("#set-name").addEventListener("change", e => { const n = e.target.value.trim(); if (isDemoName(n) && !DEMO) return startDemo(); S.user = n; save("user"); renderHome(); });
+$("#set-name").addEventListener("change", e => { const n = e.target.value.trim(); if (isDemoName(n) && !DEMO) return openDemo(); S.user = n; save("user"); renderHome(); });
 
 /* ---------- Reminders: every 45 minutes, after each application, and once a day ---------- */
 /* buttons: [label, what it does], the main one first. An open dialog covers everything outside it, so the card goes inside. */

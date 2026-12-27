@@ -9,7 +9,7 @@ function cleanMeet(m){
   if (!isDate(x.date)) x.date = ""; if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time)) x.time = ""; if (!LENGTHS.includes(x.mins)) x.mins = 60; if (!Number.isInteger(x.seq)) x.seq = 0;
   return x;
 }
-const talking = a => ["screen", "interview", "offer"].includes(a.stage) || a.contacts.length > 0 || a.meets.length > 0 || !!a.prep;
+const talking = a => [...INTERVIEWING, "offer"].includes(a.stage) || a.contacts.length > 0 || a.meets.length > 0 || !!a.prep;
 const meetStart = m => { const d = fromISO(m.date), [h, n] = m.time.split(":").map(Number); d.setHours(h, n); return d; };
 const fmtTime = m => meetStart(m).toLocaleTimeString("en-US", { hour:"numeric", minute:"2-digit" });
 /* The next one that isn't over yet */
@@ -59,7 +59,7 @@ function keepContact(a, i){
 /* The interview part of an application's record */
 function renderKit(a){
   const box = $("#kit"); if (!box) return;
-  if (!talking(a)){ box.innerHTML = '<p class="hint">When you hear back, change the stage to Phone screen or Interviewing. You\'ll get a place for contacts, appointments and practice questions.</p>'; return; }
+  if (!talking(a)){ box.innerHTML = '<p class="hint">When you hear back, change the status to Initial Interview. You\'ll get a place for contacts, appointments and practice questions.</p>'; return; }
   box.innerHTML = `<section><div class="panel-h"><h3>Appointments</h3><button type="button" class="btn" data-add="meet">Add an appointment</button></div>
       ${a.meets.map((m, i) => `<div class="meet" data-m="${i}">
         <div class="meet-in"><div class="field"><label for="m${i}k">What</label><select id="m${i}k" data-f="kind">${Object.entries(MEETS).map(([k, n]) => `<option value="${k}"${k === m.kind ? " selected" : ""}>${n}</option>`).join("")}</select></div>

@@ -17,7 +17,7 @@
     <form id="name-form" hidden>
       <label for="name-in">What should I call you?</label>
       <div class="row"><input id="name-in" type="text" autocomplete="given-name" maxlength="40"><button class="btn primary">Start</button></div>
-      <p class="hint">Everything you type stays in this browser. Type Demo to take a tour, or <button type="button" class="link" id="home-restore">restore a backup</button>.</p>
+      <p class="hint">Everything you type stays in this browser. Type Demo to try it with sample data, or <button type="button" class="link" id="home-restore">restore a backup</button>.</p>
     </form>
     <div id="home-next" hidden></div>
   </div>
@@ -38,6 +38,8 @@
   <div class="cols">
     <form class="panel" id="rig-form" autocomplete="off">
       <h2>What you're looking for</h2>
+      <div class="unsure"><p><b>Not sure what to go after?</b> <span data-llm></span> reads your resume and asks you a few questions. Answer them there and it suggests your three strongest directions. Then fill in the boxes below with the one you like.</p>
+        <div class="row"><a class="btn" id="find-open" target="_blank" rel="noopener" href="#">Find my RIG in <span data-llm></span></a><button type="button" class="btn quiet" id="find-copy">Copy prompt only</button></div></div>
       <div class="field"><label for="r-role"><i>R</i>ole</label><input id="r-role" type="text" placeholder="Project Manager"></div>
       <div class="field"><label for="r-ind"><i>I</i>ndustry</label><input id="r-ind" type="text" list="industries" placeholder="Commercial construction"><datalist id="industries"></datalist></div>
       <div class="field"><label for="r-geo">Location <small>(the G in RIG, for geography)</small></label><input id="r-geo" type="text" placeholder="Tampa, FL, or Remote"></div>
@@ -124,8 +126,9 @@
 
 <section id="view-tracker" class="view" hidden>
   <div class="head"><h1>Your applications</h1><button type="button" class="btn primary" id="app-add">Add an application</button></div>
+  <div class="tiles" id="tiles" role="group" aria-label="Show one status"></div>
   <div class="panel dash" id="dash"></div>
-  <div class="finder"><label class="sr" for="app-find">Search applications</label><input id="app-find" type="search" placeholder="Search company or title"><button type="button" class="btn quiet" id="app-all" hidden>Show every stage</button></div>
+  <div class="finder"><label class="sr" for="app-find">Search applications</label><input id="app-find" type="search" placeholder="Search company or title"><button type="button" class="btn quiet" id="app-all" hidden>Show every status</button><div class="seg" id="app-view" role="group" aria-label="How to show them"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="board" aria-pressed="false">Board</button></div></div>
   <div id="app-list"></div>
 </section>
 </main>
@@ -147,7 +150,7 @@
     <p class="hint" id="snd-mic-note"></p>
     <div class="row"><button type="button" class="btn" id="snd-test">Hear G.A.B.Y.</button></div>
     <details id="say-list"><summary>What you can say</summary><ul class="says">
-      <li>“Hey Gaby” to open the chat, then any of these</li><li>“Hey Gaby, open up the settings”</li><li>“What's next?”</li><li>“How am I doing?”</li><li>“Go to job match”</li><li>“Set role to project manager”</li><li>“Set location to Tampa”</li><li>“Build my search”</li><li>“Search LinkedIn”</li><li>“Search ZipRecruiter”</li><li>“Score this job”</li><li>“Read my scores”</li><li>“What are the gaps?”</li><li>“Download my resume”</li><li>“I applied to this”</li><li>“Mark Acme as interviewing”</li><li>“Show rejected”</li><li>“Save a backup”</li><li>“Turn off your voice”</li><li>“Stop listening”</li><li>“Start the demo”</li>
+      <li>“Hey Gaby” to open the chat, then any of these</li><li>“Hey Gaby, open up the settings”</li><li>“What's next?”</li><li>“How am I doing?”</li><li>“Go to job match”</li><li>“Set role to project manager”</li><li>“Set location to Tampa”</li><li>“Build my search”</li><li>“Search LinkedIn”</li><li>“Search ZipRecruiter”</li><li>“Score this job”</li><li>“Read my scores”</li><li>“What are the gaps?”</li><li>“Download my resume”</li><li>“I applied to this”</li><li>“Move Acme to final interview”</li><li>“Show rejected”</li><li>“Save a backup”</li><li>“Turn off your voice”</li><li>“Stop listening”</li><li>“Start the demo”</li>
     </ul></details>
   </section>
   <section id="set-folder"><h3>Your G.A.B.Y. folder</h3>
@@ -170,7 +173,7 @@
     <label class="drop" id="bk-drop"><input type="file" id="bk-file" accept=".gaby,application/gzip,application/json" class="sr"><b>Choose a backup file</b><span>or drop it here. It ends in .gaby</span></label>
     <div id="bk-found" role="status"></div>
   </section>
-  <section id="set-demo-row"><h3>Demo</h3><p class="hint">A short tour on a made-up person's desk. Your own work stays as it is.</p><div class="row"><button type="button" class="btn" id="set-demo">Watch the demo</button></div></section>
+  <section id="set-demo-row"><h3>Demo</h3><p class="hint">A made-up person's desk, already full of applications, to try things on. Your own work stays as it is.</p><div class="row"><button type="button" class="btn" id="set-demo">Open the demo</button><button type="button" class="btn quiet" id="set-tour">Take the guided tour</button></div></section>
   <section><h3>Your name</h3><div class="row"><label class="sr" for="set-name">What G.A.B.Y. calls you</label><input id="set-name" type="text" maxlength="40"></div></section>
 </dialog>
 <aside id="tour" aria-label="Demo tour" hidden><p class="tour-top"><b>Demo</b><span id="tour-n"></span></p><p id="tour-say" aria-live="polite"></p>
