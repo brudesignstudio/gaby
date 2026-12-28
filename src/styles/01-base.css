@@ -1,8 +1,8 @@
 /* G.A.B.Y.'s colors: navy blue ground, orange for anything to act on, warm brown for whatever is raised or secondary. The surfaces are glass (03-glass.css).
    Resumes stay on white paper. */
 :root{
-  --bg:#0A1630; --surface:rgba(255,255,255,.08); --raised:rgba(236,190,148,.2); --field:rgba(5,11,28,.36); --inset:rgba(255,255,255,.055); --ink:#F8F5F0; --muted:#C3CADB; --line:rgba(255,255,255,.12); --line-2:rgba(255,255,255,.24);
-  --tint:rgba(17,30,66,.37); --rim:inset 0 1px 1px rgba(255,255,255,.12),inset 0 -8px 22px rgba(255,255,255,.025); --drop:0 14px 40px rgba(2,6,18,.3);
+  --bg:#0A1630; --surface:rgba(255,255,255,.08); --raised:rgba(236,190,148,.2); --field:rgba(5,11,28,.1); --inset:rgba(255,255,255,.055); --ink:#F8F5F0; --muted:#C3CADB; --line:rgba(255,255,255,.12); --line-2:rgba(255,255,255,.24);
+  --tint:rgba(17,30,66,.1); --rim:inset 0 1px 1px rgba(255,255,255,.12),inset 0 -8px 22px rgba(255,255,255,.025); --drop:0 14px 40px rgba(2,6,18,.3);
   --orange:#FF8A1F; --orange-hi:#FFA24D; --on-orange:#221003; --soft:rgba(255,150,60,.17); --tan:#F0BE8C; --brown:#C48A58;
   --display:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif; --body:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   color-scheme:dark;
