@@ -1,4 +1,4 @@
-/* ---------- The Normal version: plain color, big tiles, no forest. Its pictures are the person's own numbers and words ---------- */
+/* ---------- The Normal version: plain color, big tiles, no map. Its pictures are the person's own numbers and words ---------- */
 const PLAIN = {
   hero(){
     if (!S.apps.length) return "";
@@ -33,9 +33,10 @@ function renderPlain(){
 function applyVersion(){
   document.documentElement.classList.toggle("normal", plain());
   const home = plain() ? document.body : $("#view-home"), orbit = $("#orbit"); if (orbit.parentElement !== home) home.append(orbit);
-  $("#view-home").hidden = plain() && pageNow() !== "home";
+  $("#view-home").hidden = plain() && pageNow() !== "home"; applySound();
 }
-$("#set-version").addEventListener("click", e => {
-  const b = e.target.closest("[data-version]"); if (!b || S.version === b.dataset.version) return;
-  S.version = b.dataset.version; save("version", true); applyVersion(); renderHome(); applyMotion(); renderSettings(); toSection(pageNow());
-});
+/* Typing Advanced or Normal in the chat. True if it switched */
+function setVersion(v){
+  if (S.version === v) return false;
+  S.version = v; save("version", true); applyVersion(); renderHome(); applyMotion(); if ($("#set").open) renderSettings(); toSection(pageNow()); return true;
+}

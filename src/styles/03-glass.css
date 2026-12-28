@@ -81,7 +81,7 @@ dialog[open]:modal{animation:rise .28s cubic-bezier(.2,.9,.3,1)}
 .home h1,h1{letter-spacing:-.035em}.home h1{font-weight:700}
 .floats a{--tint:rgba(18,30,64,.1);padding:13px 22px;border-radius:24px;-webkit-backdrop-filter:blur(8px) saturate(170%);backdrop-filter:var(--lens,) blur(5px) saturate(170%)}
 .floats a:hover,.floats a:focus-visible{background:linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.07)),var(--tint)}
-#set-version .seg,#set-motion .seg{margin:0;justify-self:start}#set-version .seg button,#set-motion .seg button{min-width:110px}
+#set-motion .seg{margin:0;justify-self:start}#set-motion .seg button{min-width:110px}
 #ask span{--tint:rgba(18,30,64,.1);padding:10px 20px;font-size:15px;-webkit-backdrop-filter:blur(8px);backdrop-filter:var(--lens,) blur(4px) saturate(170%)}
 
 /* Applications: the counts */

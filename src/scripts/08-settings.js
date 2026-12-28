@@ -21,7 +21,6 @@ const fmtWhen = t => new Date(t).toLocaleString("en-US", { weekday:"short", mont
 function renderSettings(){
   const b = S.backup;
   $("#set-llm").innerHTML = Object.entries(LLMS).map(([id, x]) => `<label><input type="radio" name="llm" value="${id}"${llm() === x ? " checked" : ""}><b>${x.name}</b><small>${x.by}</small></label>`).join("");
-  $$("#set-version [data-version]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.version === "normal") === plain()));
   $$("#set-motion [data-motion]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.motion === "static") === still()));
   $("#bk-last").textContent = b.lastAt ? `Last saved ${fmtWhen(b.lastAt)}${b.changedAt > b.lastAt ? ". You've made changes since." : ". Everything is backed up."}` : "You haven't saved one yet.";
   $("#bk-dir").hidden = !BK_FOLDERS; $("#bk-dir").textContent = DIR ? "Change folder" : "Set up my folder";

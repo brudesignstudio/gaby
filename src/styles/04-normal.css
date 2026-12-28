@@ -5,7 +5,7 @@
 #plain-home,#hero-art,#foot{display:none}
 .normal{--muted:#DAE0ED;--tint:rgba(24,42,92,.26);--field:rgba(5,12,32,.34);--inset:rgba(255,255,255,.07);--shine:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 42%,rgba(255,255,255,.08));
   --edge:linear-gradient(140deg,rgba(255,255,255,.7),rgba(255,255,255,.16) 28%,rgba(255,255,255,.08) 62%,rgba(255,255,255,.4))}
-.normal #scene,.normal #set-motion,.normal .floats{display:none}
+.normal #scene,.normal #set-motion,.normal #set-sound,.normal .floats{display:none}
 .normal body::before{content:"";position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-2;pointer-events:none;
   background:radial-gradient(52vmax 40vmax at 88% 4%,rgba(74,116,224,.4),transparent),radial-gradient(46vmax 38vmax at 6% 34%,rgba(52,88,190,.4),transparent),radial-gradient(44vmax 34vmax at 74% 74%,rgba(200,100,36,.36),transparent),radial-gradient(40vmax 32vmax at 16% 104%,rgba(150,88,48,.42),transparent),#0C1938}
 

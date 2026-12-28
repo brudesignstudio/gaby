@@ -1,4 +1,4 @@
-/* ---------- G.A.B.Y.'s mind. At rest it's drawn into the background, where the forest grows out of it (09-scene.js). With the easter egg on (08-chat.js),
+/* ---------- G.A.B.Y.'s mind. At rest it's drawn into the background, in the middle of the career map (09-scene.js). With the easter egg on (08-chat.js),
    her portrait shows instead, with the same light woven through her hair and head and never past her outline ---------- */
 const MIND = (() => {
   const canvas = $("#mind"), ctx = canvas.getContext("2d"), glow = document.createElement("canvas"), gx = glow.getContext("2d");
@@ -23,7 +23,7 @@ const MIND = (() => {
   for (let i = 0; i < 16; i++) arc([0, 0, 0].map(() => rnd(-.03, .03)), unit(), rnd(.05, .17), rnd(0, 6.28), rnd(2, 6.28), rnd(.8, 2.2), rnd(.6, 1), { core:true, col:"rgb(255,230,196)" });
   const portrait = new Image(); portrait.onload = () => { draw(clock); start(); };
   /* The light inside her head. Places are measured across the portrait: 0 to 1, left to right and top to bottom */
-  const SEEN = .36;   // how solid her portrait is: 0 is invisible, 1 is solid
+  const SEEN = .62;   // how solid her portrait is: 0 is invisible, 1 is solid
   const THINK = [.51, .235], HEAD = { x:.5, y:.42, rx:.45, ry:.43 }, layer = document.createElement("canvas"), lx = layer.getContext("2d"), woven = [];
   { const b = Uint8Array.from(atob(LINES), c => c.charCodeAt(0)); let i = 0; const at = () => { const v = (b[i] << 8 | b[i + 1]) / 65535; i += 2; return v; };
     while (i < b.length){ const onFace = b[i] >> 6, n = b[i++] & 63; woven.push({ onFace, col:["rgb(255,138,31)", "rgb(255,170,90)", "rgb(214,122,60)", "rgb(255,205,150)"][Math.floor(Math.random() * 4)], pts:Array.from({ length:n }, () => [at(), at()]) }); } }
@@ -42,12 +42,12 @@ const MIND = (() => {
     lx.drawImage(kept.hair, x, y, w, h); const wave = lx.createRadialGradient(x + THINK[0] * w, y + THINK[1] * h, 0, x + THINK[0] * w, y + THINK[1] * h, w * .9);
     for (let i = 0; i <= 12; i++) wave.addColorStop(i / 12, `rgba(0,0,0,${Math.min(1, .35 + .65 * (.5 + .5 * Math.sin(t * 2 - i * .8)) + energy * .5)})`);
     lx.globalCompositeOperation = "destination-in"; lx.fillStyle = wave; lx.fillRect(0, 0, W, H); lx.globalCompositeOperation = "lighter";
-    const gl = lx.createRadialGradient(x + THINK[0] * w, y + THINK[1] * h, 0, x + THINK[0] * w, y + THINK[1] * h, w * .34); gl.addColorStop(0, `rgba(255,160,70,${.3 + energy * .35})`); gl.addColorStop(1, "rgba(255,138,31,0)"); lx.fillStyle = gl; lx.fillRect(0, 0, W, H);
+    const gl = lx.createRadialGradient(x + THINK[0] * w, y + THINK[1] * h, 0, x + THINK[0] * w, y + THINK[1] * h, w * .34); gl.addColorStop(0, `rgba(255,160,70,${.18 + energy * .35})`); gl.addColorStop(1, "rgba(255,138,31,0)"); lx.fillStyle = gl; lx.fillRect(0, 0, W, H);
     // The brain, shrunk to the size of her head
     for (const e of els){
       const pts = e.pts.map(p => { const q = e.core ? rot(p, -t * .6, t * .35) : rot(p, t * .16, .38); return e.core ? [THINK[0] + q[0] * .75, THINK[1] - q[1] * .42, q[2]] : [HEAD.x + q[0] * HEAD.rx, HEAD.y - q[1] * HEAD.ry, q[2]]; }), m = pts[pts.length >> 1];
       const face = ((m[0] - .5) / .27) ** 2 + ((m[1] - .52) / .2) ** 2 < 1;   // faint across her features
-      lx.globalAlpha = Math.min(1, e.a * (e.core ? .85 : (face ? .42 : .95) * (.35 + .65 * (m[2] + 1) / 2)) * (.7 + energy * .5) * (.82 + .18 * Math.sin(t * e.fl + e.ph)));
+      lx.globalAlpha = Math.min(1, e.a * (e.core ? .85 : (face ? .16 : .8) * (.35 + .65 * (m[2] + 1) / 2)) * (.7 + energy * .5) * (.82 + .18 * Math.sin(t * e.fl + e.ph)));
       lx.strokeStyle = e.col; lx.lineWidth = Math.max(.6 * dpr, e.w * lw * .8); lx.beginPath(); pts.forEach((q, i) => lx[i ? "lineTo" : "moveTo"](x + q[0] * w, y + q[1] * h)); lx.stroke();
     }
     gx.globalCompositeOperation = "copy"; gx.drawImage(layer, 0, 0, glow.width, glow.height); lx.globalAlpha = .6 + energy * .35; lx.drawImage(glow, 0, 0, W, H);
@@ -97,12 +97,12 @@ const MIND = (() => {
       e.pts.forEach((p, i) => { const q = rot(rot(p, -t * .9 - spun * .5, t * .55), ay, ax), k = rot(p, -t * .6 - spun * .5, t * .35), x = cx + q[0] * R * big, y = cy - q[1] * R * big; tx[i ? "lineTo" : "moveTo"](x + (px + (THINK[0] + k[0] * .75) * pw - x) * up, y + (py + (THINK[1] - k[1] * .42) * ph - y) * up); }); tx.stroke();
     }
   }
-  const SIZE = .29;   // the brain's radius at rest, as a share of the canvas. It grows to full size on the way to becoming her face
+  const SIZE = .15;   // the brain's radius in Advanced, as a share of the canvas. Her face is the same size, so the map stays in view around it
   const rot = (p, a, b) => { const x = p[0] * Math.cos(a) + p[2] * Math.sin(a), z = p[2] * Math.cos(a) - p[0] * Math.sin(a); return [x, p[1] * Math.cos(b) - z * Math.sin(b), p[1] * Math.sin(b) + z * Math.cos(b)]; };
   let mix = null, done = null;   // done: who to tell when she's finished changing
   let W = 0, H = 0, step = 0, seen = true, boost = 0, energy = 0, clock = 0, last = 0, running = false;
   function draw(t){
-    const dpr = Math.min(1.5, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr); if (!w || !h) return;
+    const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr); if (!w || !h) return;
     if (w !== W || h !== H){ W = canvas.width = w; H = canvas.height = h; glow.width = Math.ceil(W / 7); glow.height = Math.ceil(H / 7); }
     const visual = S.look === "visual", want = visual ? 1 : 0; if (visual && !portrait.src) portrait.src = "icons/gaby-visual.webp";
     if (mix === null || still()){ if (mix !== null && mix !== want) setTimeout(WEB.start, 0); mix = want; }
@@ -112,7 +112,7 @@ const MIND = (() => {
       spun += step * 15 * ease(mix, 0, .3) * (1 - .8 * ease(mix, .5, .3));
     }
     const m = mix, moving = m > 0 && m < 1; if (!moving && done){ const f = done; done = null; setTimeout(f, 0); }
-    const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .43, lw = Math.min(W, H) / 560, ay = t * .16 + spun, ax = .38 + Math.sin(t * .23) * .1;
+    const cx = W / 2, cy = H / 2, R = Math.min(W, H) * (plain() ? .43 : SIZE), lw = R / 240, ay = t * .16 + spun, ax = .38 + Math.sin(t * .23) * .1;
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
     const ready = portrait.naturalWidth > 0, face = ready ? ease(m, .86, .14) : 0, skin = ready ? ease(m, .76, .24) : 0, flare = moving ? ease(m, .05, .25) * (1 - ease(m, .6, .3)) * .25 : 0;
     if (!m){ if (plain()) brain(ctx, cx, cy, Math.min(W, H) * .48, 2); return; }   // in Advanced the background draws the brain
@@ -122,7 +122,7 @@ const MIND = (() => {
       prepare(Math.round(R * 2.1 * portrait.naturalWidth / portrait.naturalHeight), Math.round(R * 2.1), dpr, lw);
       ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = skin * SEEN; ctx.drawImage(kept.face, px, py, pw, ph); ctx.globalCompositeOperation = "lighter";
     }
-    if (m && face < 1){ change(t, m, cx, cy, R / .43 * (SIZE + (.43 - SIZE) * ease(m, 0, .3)), lw, dpr, rot, ay, ax, px, py, pw, ph); ctx.globalAlpha = 1 - face; ctx.drawImage(trail, 0, 0); }
+    if (m && face < 1){ change(t, m, cx, cy, R * .9, R / 125, dpr, rot, ay, ax, px, py, pw, ph); ctx.globalAlpha = 1 - face; ctx.drawImage(trail, 0, 0); }
     if (face < 1){ gx.globalCompositeOperation = "copy"; gx.drawImage(canvas, 0, 0, glow.width, glow.height); ctx.globalAlpha = (.7 + energy * .4) * (1 - face); ctx.drawImage(glow, 0, 0, W, H); }
     if (face){ weave(t, px, py, pw, ph, dpr, lw, rot); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = face; ctx.drawImage(layer, 0, 0); }
     if ((!m || face === 1) && trail.width){ trail.width = trail.height = 0; threads = null; }

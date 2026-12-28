@@ -2,14 +2,22 @@
 const CV_IN = { text:"#cv-text", extra:"#cv-extra", name:"#c-name", email:"#c-email", phone:"#c-phone", city:"#c-city", link:"#c-link" };
 /* Work authorization: US Citizen unless the person or their resume says otherwise */
 const AUTHS = ["US Citizen", "Green Card", "H-1B", "TN Visa", "F-1 OPT", "F-1 STEM OPT", "EAD"];
-$("#c-auth").innerHTML = AUTHS.map(a => `<option>${a}</option>`).join("") + '<option value="other">Something else</option><option value="">Leave it off</option>';
+$("#c-auth").innerHTML = AUTHS.map(a => `<option>${a}</option>`).join("") + '<option value="other">Something else</option><option value="">Prefer not to say</option>';
 function renderAuth(){
   const a = S.cv.auth, own = !!a && !AUTHS.includes(a);
-  $("#c-auth").value = own ? "other" : a; $("#c-auth-other").hidden = !own; $("#c-auth-other").value = own ? a : "";
+  $("#c-auth").value = own ? "other" : a; $("#c-auth-other").hidden = !own; $("#c-auth-other").value = own ? a : ""; renderShow();
 }
+/* Include or Exclude decides whether it's printed on resumes. The AI still gets it either way, because it's often a hard requirement. */
+function renderShow(){
+  const on = S.cv.showAuth, none = $("#c-auth").value === ""; $("#c-show").hidden = none;
+  $$("#c-show button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.show === "yes") === on));
+  $("#c-show-note").textContent = none ? "Your resumes and your AI won't mention it." : on ? "Shows at the top of your resumes." : "Left off your resumes. Your AI still uses it to score jobs.";
+}
+$("#c-show").addEventListener("click", e => { const b = e.target.closest("[data-show]"); if (!b) return; S.cv.showAuth = b.dataset.show === "yes"; save("cv"); renderShow(); });
 $("#c-auth").addEventListener("change", e => {
   const other = e.target.value === "other"; S.cv.auth = other ? "" : e.target.value; save("cv");
   $("#c-auth-other").hidden = !other; if (other){ $("#c-auth-other").value = ""; $("#c-auth-other").focus(); }
+  renderShow();
 });
 $("#c-auth-other").addEventListener("input", e => { S.cv.auth = e.target.value; save("cv"); });
 const wordCount = s => (s.match(/\S+/g) || []).length;

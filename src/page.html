@@ -21,12 +21,15 @@
       <p class="hint">Everything you type stays in this browser. Type Demo to try it with sample data, or <button type="button" class="link" id="home-restore">restore a backup</button>.</p>
     </form>
     <div id="home-next" hidden></div>
+    <p id="map-key">Each point of light is a job you applied to. The closer to the center, the closer to an offer.</p>
     <div id="hero-art"></div>
   </div>
   <div id="plain-home"></div>
   <div class="orbit" id="orbit">
     <canvas id="mind" aria-hidden="true"></canvas>
     <button type="button" id="ask" aria-label="Ask G.A.B.Y. Opens the chat"><span>Ask G.A.B.Y.</span></button>
+    <nav id="stars" aria-label="Your applications"></nav>
+    <div id="star-tip" aria-hidden="true" hidden></div>
     <nav class="floats" aria-label="Sections">
       <a href="#rig"><b>RIG</b></a>
       <a href="#resume"><b>My Resume</b></a>
@@ -85,7 +88,7 @@
       <div class="field"><label for="c-phone">Phone</label><input id="c-phone" type="tel" autocomplete="tel"></div>
       <div class="field"><label for="c-city">City and state</label><input id="c-city" type="text"></div>
       <div class="field"><label for="c-link">LinkedIn or website</label><input id="c-link" type="text"></div>
-      <div class="field"><label for="c-auth">Work authorization</label><select id="c-auth"></select><input id="c-auth-other" type="text" maxlength="60" aria-label="Your work authorization, in your words" placeholder="Type how it should read" hidden></div>
+      <div class="field"><div class="auth-h"><label for="c-auth">Work authorization</label><div class="seg" id="c-show" role="group" aria-label="Work authorization on resumes"><button type="button" data-show="yes" aria-pressed="true">Include</button><button type="button" data-show="no" aria-pressed="false">Exclude</button></div></div><select id="c-auth"></select><input id="c-auth-other" type="text" maxlength="60" aria-label="Your work authorization, in your words" placeholder="Type how it should read" hidden><p class="hint" id="c-show-note" role="status"></p></div>
     </form>
   </div>
 </section>
@@ -154,9 +157,7 @@
 <dialog id="set" aria-labelledby="set-h">
   <div class="panel-h"><h2 id="set-h">Settings</h2><button type="button" class="btn quiet" data-close>Close</button></div>
   <section><h3>Your AI</h3><p class="hint">Every action button opens this one.</p><div class="picks" id="set-llm" role="radiogroup" aria-label="Your AI"></div></section>
-  <section id="set-version"><h3>Version</h3><p class="hint">Advanced has the glowing brain and forest. Normal is clear glass on a plain background, and nothing moves.</p>
-    <div class="seg" role="group" aria-label="Version"><button type="button" data-version="advanced" aria-pressed="true">Advanced</button><button type="button" data-version="normal" aria-pressed="false">Normal</button></div></section>
-  <section id="set-motion"><h3>Movement</h3><p class="hint">Dynamic keeps light moving through the forest. Static holds everything still, for when movement is distracting.</p>
+  <section id="set-motion"><h3>Movement</h3><p class="hint">Dynamic keeps light moving around the map. Static holds everything still, for when movement is distracting.</p>
     <div class="seg" role="group" aria-label="Movement"><button type="button" data-motion="dynamic" aria-pressed="true">Dynamic</button><button type="button" data-motion="static" aria-pressed="false">Static</button></div></section>
   <section id="set-sound"><h3>Voice</h3>
     <label class="check"><input type="checkbox" id="snd-voice"> G.A.B.Y. talks out loud</label>

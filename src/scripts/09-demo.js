@@ -61,7 +61,7 @@ CHECK THESE:
 const DEMO_CHECKS = "\"From preconstruction through closeout\" is my wording. Your resume doesn't say it.\n\"Healthcare Construction Project Manager\" is a headline, not a title you've held.";
 function seedDemo(){
   const ago = n => shift(today(), -n);
-  S.user = "Maya"; S.cv = { file:"Maya Torres Resume.docx", text:DEMO_CV, extra:"Volunteer site lead, 3 home builds. Fluent in Spanish.", ...guessContact(DEMO_CV), auth:"US Citizen" };
+  S.user = "Maya"; S.cv = { file:"Maya Torres Resume.docx", text:DEMO_CV, extra:"Volunteer site lead, 3 home builds. Fluent in Spanish.", ...guessContact(DEMO_CV), auth:"US Citizen", showAuth:true };
   S.rig = { role:"Project Manager", industry:"Healthcare construction", location:"Tampa, FL", bool:'("Construction Project Manager" OR "Project Manager" OR "Senior Project Manager" OR "Owner\'s Representative") AND ("healthcare construction" OR "medical facilities" OR "ICRA" OR "tenant improvement") AND ("Tampa" OR "St. Petersburg" OR "Clearwater" OR "Florida")' }; S.rig.answer = S.rig.bool;
   const about = "Harborlight builds and renovates outpatient clinics across Florida.", jd = "Healthcare Project Manager, Tampa, FL\n\nLead occupied renovations of outpatient clinics from preconstruction through closeout.\n\nRequirements\n- 7+ years in construction project management\n- Healthcare renovation experience, including ICRA\n- Procore\n- Bachelor's degree in construction or engineering";
   S.job = { ...structuredClone(SHAPES.job), company:"Harborlight Construction", title:"Healthcare Project Manager", url:"https://example.com/jobs/harborlight", about, jd, resume:DEMO_RESUME, checks:DEMO_CHECKS, reply:DEMO_REPLY() };

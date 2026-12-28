@@ -108,13 +108,21 @@ function showLook(look){
   // She speaks once she's done changing (09-mind.js)
   MIND.settled(() => { const line = look === "visual" ? "You found me." : "Back to my brain."; CHAT.on ? bubble(line) : toast(line); say(line); });
 }
+/* Typing Advanced or Normal, in any capitals, switches the version. It's the only way to switch */
+const versionFor = text => /^(?:(?:switch|change|go)(?: back)? to )?(?:the )?(advanced|normal)(?: version| mode)?[.!]*$/i.exec(text)?.[1].toLowerCase();
+function showVersion(v){
+  const name = v === "normal" ? "Normal" : "Advanced", line = setVersion(v) ? v === "normal" ? "You're in Normal. Type Advanced to go back." : "You're in Advanced. Type Normal to go back." : `You're already in ${name}.`;
+  if (NARROW.matches){ closeChat(); toast(line, 5000); } else bubble(line);   // on a phone the chat would cover the change
+  say(line);
+}
 function ask(text, spoken){
   text = text.trim(); if (!text) return; bubble(spoken || text, true); MIND.kick();
   const look = !spoken && lookFor(text); if (look) return showLook(look);
+  const version = !spoken && versionFor(text); if (version) return showVersion(version);
   let c = parseCommand(text); if (!c || c.do === "unknown") c = parseCommand("gaby " + text);
   if (c.do === "tour" && !TOUR.on) c = { do:c.arg === "next" ? "next" : "unknown" };
   if (c.do === "unknown") return findRecords(text);
-  if (c.do === "help"){ const d = document.createElement("div"); d.innerHTML = `<ul class="ways"><li><b>Find anything:</b> Dana, Tampa, “phone number for Luis”</li><li><b>Open a record:</b> open Ridgeway</li><li><b>Update a job:</b> move Ridgeway to final interview</li><li><b>See a status:</b> show rejected</li><li><b>Get around:</b> go to job match</li><li><b>Work the search:</b> set role to project manager, build my search</li><li><b>Job Match:</b> read my scores, read my gaps, download my resume</li><li><b>Save:</b> save a backup</li></ul>`; return answer("Here's what I can do.", d); }
+  if (c.do === "help"){ const d = document.createElement("div"); d.innerHTML = `<ul class="ways"><li><b>Find anything:</b> Dana, Tampa, “phone number for Luis”</li><li><b>Open a record:</b> open Ridgeway</li><li><b>Update a job:</b> move Ridgeway to final interview</li><li><b>See a status:</b> show rejected</li><li><b>Get around:</b> go to job match</li><li><b>Work the search:</b> set role to project manager, build my search</li><li><b>Job Match:</b> read my scores, read my gaps, download my resume</li><li><b>Save:</b> save a backup</li><li><b>Change how I look:</b> type Advanced or Normal${plain() ? ". I can talk and take voice commands in Advanced" : ""}</li></ul>`; return answer("Here's what I can do.", d); }
   const page = pageNow(), said = CHAT.said, spoke = VOICE.run, waiting = VOICE.wait; runCommand(c);
   if (CHAT.on && CHAT.said === said && !["copy", "hush", "find"].includes(c.do)) { const line = c.do === "go" ? "Here you go." : "Okay."; bubble(line); if (VOICE.run === spoke && VOICE.wait === waiting) say(line); }
   // The page they asked for shouldn't be hidden behind the chat

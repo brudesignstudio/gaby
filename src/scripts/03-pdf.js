@@ -50,7 +50,7 @@ function wrapText(s, size, bold, width, first = width){
 }
 const PAGE = { w:612, h:792, x:54, top:50, bottom:50 };
 function contactRows(contact, size, width, safe){
-  const bits = [contact.city, contact.phone, contact.email, contact.link.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), contact.auth || ""].map(s => s.trim()).filter(Boolean), rows = [];
+  const bits = [contact.city, contact.phone, contact.email, contact.link.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""), contact.showAuth === false ? "" : contact.auth || ""].map(s => s.trim()).filter(Boolean), rows = [];
   for (const b of bits){ const last = rows.at(-1); if (last && textWidth(safe(last + " | " + b), size) <= width) rows[rows.length - 1] = last + " | " + b; else rows.push(b); }
   return rows;
 }

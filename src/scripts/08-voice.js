@@ -1,4 +1,4 @@
-/* ---------- G.A.B.Y.'s voice (audio) and voice commands (mic). Both switch on and off in Settings ----------
+/* ---------- G.A.B.Y.'s voice (audio) and voice commands (mic). Both only work in Advanced, where Settings switches them on and off ----------
    Speech is the browser's own. The hard-won fixes for Chrome and Safari come from P.I.P.E.R. */
 const synth = window.speechSynthesis, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const VOICE = { speaking:false, endedAt:0, pick:null, run:0, utter:null, wait:null, told:false, askedAt:0 };
@@ -16,11 +16,12 @@ const hush = () => { VOICE.run++; synth?.cancel(); VOICE.speaking = false; VOICE
 /* Browsers keep a page silent until the first click or key press. A line that comes before that waits here and is said on that click.
    Safari also needs one line to start inside the click itself, or it blocks everything she says later, so a silent word goes first. */
 let touched = false;
+const voiceOn = () => !plain() && S.sound.voice, micWanted = () => !plain() && S.sound.mic && !!SR;
 const mayTalk = () => touched || !!navigator.userActivation?.hasBeenActive;
 function firstTouch(e){
   if (!e.isTrusted || ["Tab", "Shift", "Control", "Alt", "Meta", "Escape"].includes(e.key)) return;
   removeEventListener("click", firstTouch, true); removeEventListener("keydown", firstTouch, true); touched = true; paintSound();
-  if (APPLE && synth && S.sound.voice){ const u = VOICE.utter = new SpeechSynthesisUtterance("ok"); u.volume = 0; synth.speak(u); }
+  if (APPLE && synth && voiceOn()){ const u = VOICE.utter = new SpeechSynthesisUtterance("ok"); u.volume = 0; synth.speak(u); }
   const w = VOICE.wait; VOICE.wait = null;
   if (w) setTimeout(() => { if (w.run === VOICE.run && Date.now() < w.until) say(w.text, w.said); }, 80);   // unless the click made her say something else
   listen();
@@ -29,14 +30,14 @@ addEventListener("click", firstTouch, true); addEventListener("keydown", firstTo
 /* Her hello to someone coming back, once a visit */
 function greet(){
   let met = true; try { met = !!sessionStorage.getItem(KEY + "met"); } catch(_){}
-  if (DEMO || !S.user || !S.sound.voice || met) return;
+  if (DEMO || !S.user || !voiceOn() || met) return;
   VOICE.wait = { text:`${$("#hi").textContent} ${$("#hi-sub").textContent}`, run:VOICE.run, until:Infinity, said:() => { try { sessionStorage.setItem(KEY + "met", 1); } catch(_){} } };
 }
 const noSound = () => VOICE_IOS ? "No sound came out. Turn off the iPhone's silent switch and turn the volume up." : "No sound came out. Check your volume and that this tab isn't muted. If both are fine, quit the browser fully and open it again.";
 /* Says a line. done runs once, whether she finished, was stopped, or the browser wouldn't speak. */
 function say(text, done){
   let t = String(text).replace(/\s+/g, " ").trim(); SAY_AS.forEach(([a, b]) => { t = t.replace(a, b); });
-  if (!S.sound.voice || !synth || !t){ done?.(false); return; }
+  if (!voiceOn() || !synth || !t){ done?.(false); return; }
   if (!mayTalk()){ VOICE.wait = { text, run:VOICE.run, until:Date.now() + 60000 }; paintSound(); done?.(false); return; }
   const busy = synth.speaking || synth.pending; if (busy) synth.cancel();
   VOICE.pick = VOICE.pick || pickVoice();
@@ -66,21 +67,27 @@ const reply = (text, ms, act) => {
 
 /* ---------- Listening ---------- */
 let rec = null, quickEnds = 0;
-const micOn = () => S.sound.mic && !!SR && !document.hidden && !(VOICE_IOS && VOICE.speaking);
+const micOn = () => micWanted() && !document.hidden && !(VOICE_IOS && VOICE.speaking);
 function paintSound(){
-  const on = S.sound.mic && !!SR; $("#mic-pill").hidden = !on;
-  $("#talk-pill").hidden = !(S.sound.voice && synth && !mayTalk() && (on || VOICE.wait));
-  $("#chat-voice").hidden = !synth; $("#chat-voice").setAttribute("aria-pressed", S.sound.voice); $("#chat-voice").textContent = S.sound.voice ? "Voice on" : "Voice off";
-  $("#chat-mic").hidden = !SR; $("#chat-mic").setAttribute("aria-pressed", on); $("#chat-mic").title = on ? "Stop listening" : "Talk to G.A.B.Y."; $("#chat-in").placeholder = on ? "Listening. Talk or type" : "A name, a job or a command";
+  const on = micWanted(); $("#mic-pill").hidden = !on;
+  $("#talk-pill").hidden = !(voiceOn() && synth && !mayTalk() && (on || VOICE.wait));
+  $("#chat-voice").hidden = !synth || plain(); $("#chat-voice").setAttribute("aria-pressed", S.sound.voice); $("#chat-voice").textContent = S.sound.voice ? "Voice on" : "Voice off";
+  $("#chat-mic").hidden = !SR || plain(); $("#chat-mic").setAttribute("aria-pressed", on); $("#chat-mic").title = on ? "Stop listening" : "Talk to G.A.B.Y."; $("#chat-in").placeholder = on ? "Listening. Talk or type" : "A name, a job or a command";
   $("#snd-voice").checked = S.sound.voice; $("#snd-voice").disabled = !synth; $("#snd-mic").checked = S.sound.mic && !!SR; $("#snd-mic").disabled = !SR;
   $("#snd-mic-note").textContent = SR ? "Your browser may send what it hears to its maker, like Google or Apple, to turn it into words. G.A.B.Y. keeps no recordings." : "This browser can't take voice commands. Try Chrome, Edge or Safari.";
 }
 function setVoice(on){ S.sound.voice = on; save("sound"); if (!on) hush(); paintSound(); }
 function setMic(on){ S.sound.mic = on; save("sound"); quickEnds = 0; paintSound(); if (on) listen(); else { const r = rec; rec = null; try { r?.abort(); } catch(_){} } }
+/* Going to Normal silences her and closes the mic. What was on comes back with Advanced */
+function applySound(){
+  if (plain()){ if (VOICE.speaking) hush(); VOICE.wait = null; const r = rec; rec = null; try { r?.abort(); } catch(_){} } else { quickEnds = 0; listen(); }
+  paintSound();
+}
 function listen(){
   if (rec || !micOn()) return;
   const r = rec = new SR(), t0 = Date.now(); r.lang = "en-US"; r.continuous = true; r.interimResults = false;
   r.onresult = e => {
+    if (rec !== r) return;
     for (let k = e.resultIndex; k < e.results.length; k++){
       if (!e.results[k].isFinal) continue; let heard = e.results[k][0].transcript.trim();
       // The mic can pick up her own "Yes?" in front of the command that follows it
@@ -168,6 +175,7 @@ function runCommand(c){
   const a = c.arg, j = S.job, r = j.result;
   // Moving around by voice pauses the tour, so the two don't fight over the page
   if (TOUR.on && !["tour", "tour-start", "demo", "demo-end", "voice", "mic-off", "hush"].includes(c.do)) pauseTour();
+  if (plain() && (c.do === "voice" || c.do === "mic-off")) return reply("My voice and voice commands only work in Advanced. Type Advanced here to switch.");
   const act = {
     hush, "mic-off":() => { setMic(false); reply("Voice commands are off. Turn them back on in Settings."); },
     voice:() => { setVoice(a); a ? reply("My voice is back on.") : toast("G.A.B.Y.'s voice is off"); },

@@ -229,3 +229,4 @@ dialog[open]:not(:modal){position:fixed;inset:0;margin:auto;height:fit-content;z
 @media (max-width:900px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.board.solo{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:620px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px}.tile b{font-size:24px}
   .day .days{grid-column:2}.day .post{grid-column:2;grid-row:2}.day .app-main{grid-row:1/span 2}.day .app-tag{grid-column:1/-1;grid-row:3}}
+.auth-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}

@@ -27,7 +27,7 @@ function nextStep(){
   return [`${wk ? `${plural(wk, "application")} this week` : "No applications yet this week"}${live.length ? `, and ${live.length} in interviews` : ""}. Found a job you like?`, "Score a job", "match"];
 }
 function renderHome(){
-  renderPlain();
+  renderPlain(); if (still()) WEB.start();
   const h = new Date().getHours(), part = h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "afternoon" : "evening";
   $("#name-form").hidden = !!S.user; $("#home-next").hidden = !S.user; $("#acro").hidden = !!S.user; document.body.classList.toggle("new", !S.user);
   if (!S.user){ $("#hi").textContent = "Hi, I'm G.A.B.Y."; $("#hi-sub").textContent = "I help you find the right jobs, tell you which ones are worth applying to, and keep track of it all."; return; }

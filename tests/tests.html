@@ -43,6 +43,17 @@ document.querySelector("#app").onload = async e => {
     eq("Salary amounts are tidied", ["$85,000/yr", "85k", "$85K - $95K", "45.50", "0", "abc", "1234567", "85000 - 95000"].map(G.money), ["85,000", "85,000", "85,000", "45.50", "0", "", "1,234,567", "85,000"]);
     { const [w] = G.normalize("apps", [{ company:"Old Co", stage:"withdrew", date:"2026-12-01", notes:"Hi", log:[{ stage:"applied", date:"2026-12-01" }, { stage:"withdrew", date:"2026-12-03" }] }]), [again] = G.normalize("apps", [w]);
       eq("A withdrawn job from before moves to Job Filled, with a note, once", [w.stage, w.log.length, w.notes, again.notes], ["filled", 2, "Hi\nI withdrew from this one.", "Hi\nI withdrew from this one."]); }
+    { const doc = win.document, $ = s => doc.querySelector(s), root = doc.documentElement, me = [];
+      ok("Normal is the version it opens in, and a saved pick is kept", S.version === "normal" && root.classList.contains("normal") && G.normalize("version", null) === "normal" && G.normalize("version", "advanced") === "advanced", "");
+      const quiet = () => { G.VOICE.wait = null; const n = G.VOICE.run; G.say("Testing."); return !G.VOICE.wait && G.VOICE.run === n; }, sound = { ...S.sound }; S.sound.voice = S.sound.mic = true;
+      $("#ask").click(); ok("Normal: she doesn't speak or listen, even if both were left on", quiet() && $("#chat-voice").hidden && $("#chat-mic").hidden && $("#mic-pill").hidden && win.getComputedStyle($("#set-sound")).display === "none", "");
+      G.ask("unmute"); ok("Normal: asking for her voice says where it works", /only work in Advanced/.test(G.CHAT.last), G.CHAT.last);
+      S.sound.mic = false;   // so the checks never ask for the microphone
+      for (const w of ["ADVANCED", "normal", "Advanced", "NORMAL", "aDvAnCeD", "Normal.", " advanced "]){ G.ask(w); me.push(S.version === w.trim().toLowerCase().replace(".", "") && root.classList.contains("normal") === (S.version === "normal")); }
+      eq("Chat: Advanced or Normal switches the version, in any capitals", me, Array(7).fill(true));
+      ok("Advanced: she can speak again, and the buttons are back", !quiet() && !$("#chat-voice").hidden && win.getComputedStyle($("#set-sound")).display !== "none", "");
+      G.ask("advanced project manager"); ok("Chat: the word inside a longer search doesn't switch", S.version === "advanced" && !/You're/.test(G.CHAT.last), G.CHAT.last);
+      ok("Settings has no version switch", !$("#set-version") && !$("[data-version]"), ""); Object.assign(S.sound, sound); G.VOICE.wait = null; G.closeChat(); }
     eq("Voice: the new statuses", ["move Acme to final interview", "mark Acme as job filled", "move Acme to mid stages", "mark Acme as offered", "show initial interviews"].map(G.parseCommand).map(c => c.arg.stage || c.arg), ["final", "filled", "interview", "offer", "screen"]);
     { const doc = win.document, $ = s => doc.querySelector(s), al = S.apps.find(a => a.company.startsWith("Alder")), n = S.apps.length; win.location.hash = "tracker"; await new Promise(r => setTimeout(r, 60));
       eq("List: separated by status, in order", [...doc.querySelectorAll("#app-list .day h2")].map(h => h.firstChild.data), Object.values(G.STAGES));
@@ -67,6 +78,7 @@ document.querySelector("#app").onload = async e => {
     eq("Work authorization is read when it's stated", ["Ann Lee\nGreen Card holder", "Ann Lee\nU.S. Citizen", "A\nb\nc\nd\ne\nf\ng\nh\nWork authorization: H1B", "Ann Lee\nMiami, FL", "A\nb\nc\nd\ne\nf\ng\nh\nFiled H-1B petitions for 40 hires"].map(G.guessAuth), ["Green Card", "US Citizen", "H-1B", "", ""]);
     eq("Older saves default to US Citizen, a blank stays blank", [G.normalize("cv", { name:"Ann" }).auth, G.normalize("cv", { auth:"" }).auth], ["US Citizen", ""]);
     ok("Work authorization is in the prompt and on the contact line", /MY WORK AUTHORIZATION\nUS Citizen/.test(G.scorePrompt()) && G.layoutResume(G.DEMO_RESUME, S.cv).pages[0].some(t => t.s?.endsWith("| US Citizen")), "");
+    { const on = c => JSON.stringify(G.layoutResume(G.DEMO_RESUME, { ...S.cv, ...c }).pages).includes("US Citizen"); ok("Exclude leaves work authorization off resumes, Include puts it back", !on({ showAuth:false }) && on({ showAuth:true }) && G.normalize("cv", { name:"Ann" }).showAuth === true && G.normalize("cv", { showAuth:false }).showAuth === false, ""); }
     const wide = G.layoutResume(G.DEMO_RESUME, { ...S.cv, email:"a.very.long.address.for.maya.torres@example.com" }).pages[0]; ok("A long contact line breaks between items", wide.some(t => t.s === "US Citizen"), wide.slice(0, 5));
     const say = t => { const c = G.parseCommand(t); return c ? [c.do, c.arg] : null; };
     eq("Voice: moving around", ["Go to Job Match.", "Hey G.A.B.Y., resume", "open my applications", "show me the settings"].map(say), [["go", "match"], ["go", "resume"], ["go", "tracker"], ["go", "settings"]]);
@@ -181,16 +193,27 @@ document.querySelector("#app").onload = async e => {
       $("#rec-cl").click(); ok("Preview: the cover letter", $("#doc-h").textContent === "Cover Letter" && $("#doc .sheet").textContent.includes("Sincerely,"), $("#doc").textContent);
       $("#rec").close(); $("#rec").dispatchEvent(new win.Event("close"));   /* browsers hold this event back in a hidden frame */ ok("Preview: closes with its record", !$("#doc").open, ""); }
     { const doc = win.document, $ = s => doc.querySelector(s), pic = () => $("#scene").toDataURL() + $("#mind").toDataURL(), nap = ms => new Promise(r => setTimeout(r, ms)), was = S.motion;
-      $("#open-set").click(); $('[data-motion="static"]').click(); await nap(60); const a = pic(); await nap(300); ok("Static: the background holds still", pic() === a && doc.documentElement.classList.contains("still"), "");
+      $("#open-set").click(); G.ask("advanced"); await nap(300); $('[data-motion="static"]').click(); await nap(60); const a = pic(); await nap(300); ok("Static: the background holds still", pic() === a && doc.documentElement.classList.contains("still"), "");
       eq("Static: the button shows it's on, and it stays on this computer", [$('[data-motion="static"]').getAttribute("aria-pressed"), $('[data-motion="dynamic"]').getAttribute("aria-pressed"), S.motion], ["true", "false", "static"]);
       $('[data-motion="dynamic"]').click(); ok("Dynamic: turns movement back on", S.motion === "dynamic" && !doc.documentElement.classList.contains("still"), ""); $("#set").close(); S.motion = was; }
-    { const doc = win.document, $ = s => doc.querySelector(s), was = S.version, home = win.location.hash;
-      $("#open-set").click(); $('[data-version="normal"]').click();
-      ok("Normal: no forest and nothing moves", win.getComputedStyle($("#scene")).display === "none" && doc.documentElement.classList.contains("still"), "");
+    { const doc = win.document, $ = s => doc.querySelector(s);
+      G.ask("normal");
+      ok("Normal: no map and nothing moves", win.getComputedStyle($("#scene")).display === "none" && doc.documentElement.classList.contains("still"), "");
       ok("Normal: her brain is in the corner and opens the chat", win.getComputedStyle($("#orbit")).position === "fixed" && $("#orbit").parentElement === doc.body && !!$("#orbit #ask"), "");
       eq("Normal: Home has a tile for each section", [...doc.querySelectorAll("#plain-home .big-tile a")].map(a => a.getAttribute("href")), ["#rig", "#resume", "#match", "#tracker"]);
-      $('[data-version="advanced"]').click();
-      ok("Advanced: the forest comes back", win.getComputedStyle($("#scene")).display !== "none" && $("#orbit").parentElement.id === "view-home" && !doc.documentElement.classList.contains("normal"), ""); $("#set").close(); S.version = was; }
+      G.ask("advanced");
+      ok("Advanced: the map comes back", $("#stars").children.length === S.apps.length && win.getComputedStyle($("#stars")).display !== "none" && $("#orbit").parentElement.id === "view-home" && !doc.documentElement.classList.contains("normal"), ""); G.closeChat(); }
+    { const doc = win.document, $ = s => doc.querySelector(s), nap = ms => new Promise(r => setTimeout(r, ms)), was = S.motion, page = win.location.hash; S.motion = "static"; win.location.hash = "home"; await nap(200); win.dispatchEvent(new win.Event("resize"));
+      const far = a => { const b = $(`[data-star="${a.id}"]`); return Math.hypot(parseFloat(b.style.getPropertyValue("--x")), parseFloat(b.style.getPropertyValue("--y"))); }, keep = structuredClone(S.apps), a = S.apps[0];
+      eq("Map: one light for every application", [...doc.querySelectorAll("#stars button")].map(b => b.dataset.star).sort(), S.apps.map(x => x.id).sort());
+      const steps = ["rejected", "applied", "screen", "interview", "final", "offer"].map(k => { a.stage = k; win.dispatchEvent(new win.Event("resize")); return far(a); }); ok("Map: each status is closer to the middle than the one before", steps.every((x, i) => !i || x < steps[i - 1]), steps);
+      $(`[data-star="${a.id}"]`).click(); ok("Map: clicking a light opens that job", $("#rec").open && $("#rec").dataset.id === a.id, ""); $("#rec").close();
+      S.motion = was; win.dispatchEvent(new win.Event("resize")); win.location.hash = page; await nap(100); }
+    { const $ = s => win.document.querySelector(s), was = [S.look, S.motion, win.location.hash], nap = ms => new Promise(r => setTimeout(r, ms)); S.motion = "static"; win.location.hash = "home"; S.look = "visual"; await nap(200); win.dispatchEvent(new win.Event("resize")); await nap(300);
+      ok("Easter egg: the map stays on around her", $("#stars").children.length === S.apps.length && win.getComputedStyle($("#stars")).display !== "none", ""); [S.look, S.motion] = was; win.dispatchEvent(new win.Event("resize")); win.location.hash = was[2]; await nap(100); }
+    { const $ = s => win.document.querySelector(s), was = [S.motion, win.location.hash], nap = ms => new Promise(r => setTimeout(r, ms)), shot = () => $("#scene").toDataURL(); S.motion = "static"; win.location.hash = "tracker"; await nap(600); win.dispatchEvent(new win.Event("resize")); await nap(100);
+      win.document.documentElement.style.scrollBehavior = "auto"; const a = shot(); win.scrollBy(0, 200); await nap(250); const b = shot(); win.scrollBy(0, -200); await nap(250); ok("Space: scrolling in Static leaves the stars where they are", a === b && b === shot(), "");
+      win.document.documentElement.style.scrollBehavior = ""; S.motion = was[0]; win.dispatchEvent(new win.Event("resize")); win.location.hash = was[1]; await nap(100); }
     { const errs = []; win.addEventListener("error", e => errs.push(e.message)); await new Promise(r => setTimeout(r, 400)); eq("Nothing breaks while the animations run", errs, []); }
     const words = win.document.body.cloneNode(true); words.querySelectorAll("#chat-log .me").forEach(x => x.remove());
     ok("The name is always written G.A.B.Y., except in the words you say", !/\bGABY\b(?!_)|\bGaby\b/.test(words.textContent.replace(/Hey Gaby|" ?Gaby"/g, "").replace(/\bGABY_TEST\b/g, "").replace(/\/\*[\s\S]*?\*\//g, "")), "");
